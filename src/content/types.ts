@@ -80,9 +80,10 @@ export interface Lesson {
 export interface Part { part: number; titleTh: string; examDomain: string; lessons: Lesson[] }
 export interface GlossaryTerm { id: string; en: string; th: string; explainTh: string }
 
-export type CourseId = 'ccna' | 'git'
+export type CourseId = 'ccna' | 'git' | 'security'
 // requireEnglishQuiz: ต้องมีคำถามชั้น en ทุกบท (CCNA ใช่ เพราะข้อสอบจริงเป็นภาษาอังกฤษ)
 export interface Course {
   id: CourseId; titleTh: string; taglineTh: string; parts: Part[]; glossary: GlossaryTerm[]; storageKey: string
   requireEnglishQuiz: boolean
+  layout?: 'roadmap' // แผนที่วิชาแบบผัง roadmap: เส้นหลักกลาง ภาคเป็นกล่องบนเส้น บทแตกกิ่งออกมา
 }

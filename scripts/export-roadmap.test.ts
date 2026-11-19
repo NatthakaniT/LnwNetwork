@@ -28,7 +28,7 @@ describe('renderRoadmap', () => {
 describe('แผนที่แยกตามวิชา', () => {
   it('ชื่อไฟล์เป็น roadmap-<รหัสวิชา>.md ทุกวิชา ไม่ซ้ำ และไม่ใช่ roadmap.md เดิม', () => {
     const names = courses.map((c) => roadmapFileName(c.id))
-    expect(names).toEqual(['roadmap-ccna.md', 'roadmap-git.md'])
+    expect(names).toEqual(['roadmap-ccna.md', 'roadmap-git.md', 'roadmap-security.md'])
     expect(names).not.toContain('roadmap.md')
   })
 

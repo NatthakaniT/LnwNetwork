@@ -94,7 +94,7 @@ export function CourseMap({ course = ccna, parts = course.parts, storage, notice
           <span className="stat-sub">ภาคที่ผ่านครบทุกบทที่เปิดแล้ว</span>
         </div>
       </section>
-      <div className="map">
+      <div className={course.layout === 'roadmap' ? 'map map--roadmap' : 'map'}>
         {parts.map((p) => {
           const states = p.lessons.map(stateOf)
           const locked = !states.some((s) => s === 'done' || s === 'now')

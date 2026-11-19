@@ -6,8 +6,8 @@ import type { Course } from './types'
 const count = (c: Course) => c.parts.flatMap((p) => p.lessons).length
 
 describe('courses', () => {
-  it('มี CCNA แล้วตามด้วย Git', () => {
-    expect(courses.map((c) => c.id)).toEqual(['ccna', 'git'])
+  it('มี CCNA, Git แล้วตามด้วย Cybersecurity', () => {
+    expect(courses.map((c) => c.id)).toEqual(['ccna', 'git', 'security'])
     expect(courseById('git')?.titleTh).toBe('Git & GitHub')
     expect(courseById('git')?.taglineTh).toBe('ทำงานเป็นทีมกับเพื่อน')
     expect(courseById('ccna')?.storageKey).toBe('lnw-ccna-progress-v1')
