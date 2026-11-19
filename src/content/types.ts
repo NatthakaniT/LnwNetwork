@@ -75,6 +75,7 @@ export interface Lesson {
   titleTh: string; analogyTh: string; ciscoModules: string[]
   videos: VideoRef[] // ตัวแรก = คลิปหลัก
   scenes?: SceneSet; lab?: Lab; quiz?: QuizQuestion[]; terms?: string[]
+  groupTh?: string // หัวข้อย่อยในผัง roadmap (Course.layout = 'roadmap') ไม่มี = หัวข้อหลักของภาค
   requires?: Requirement[]; precheck?: PrecheckQuestion[]; tryIt?: TryIt; realTry?: RealTry; deepDives?: DeepDive[]
 }
 export interface Part { part: number; titleTh: string; examDomain: string; lessons: Lesson[] }

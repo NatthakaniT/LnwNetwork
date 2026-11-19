@@ -282,19 +282,37 @@ a.l:hover { transform: translateX(4px); border-color: var(--glow); }
   font-size: 1.15rem;
 }
 .map--roadmap .part-card.locked h2 { background: color-mix(in srgb, var(--p4) 55%, var(--surface)); }
-.map--roadmap .ls {
+/* หัวข้อหลักเต็มแถว แล้วตามด้วยกล่องหัวข้อย่อยที่วางเรียงกันเหมือนกิ่งในผัง */
+.map--roadmap .rm-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  align-items: start;
+  gap: 12px;
+  position: relative;
+  margin-top: 8px;
+  text-align: left;
+}
+.map--roadmap .rm-main {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
   gap: 8px;
-  position: relative;
-  margin-top: 8px;
   padding: 12px;
+  border: 2px solid color-mix(in srgb, var(--p4) 50%, var(--border));
+  border-radius: 12px;
+  background: var(--bg);
+}
+.map--roadmap .rm-group {
+  padding: 10px 12px 12px;
   border: 2px dashed color-mix(in srgb, var(--p2) 60%, transparent);
   border-radius: 12px;
   background: var(--bg);
-  text-align: left;
 }
+.map--roadmap .rm-group h3 { margin: 0 0 8px; font-size: 0.85rem; font-weight: 800; color: var(--text-muted); }
+.map--roadmap .rm-group .ls { flex-flow: row wrap; gap: 6px; }
+.map--roadmap .rm-group .l { flex: 1 1 auto; padding: 4px 10px; font-size: 0.85rem; }
 .map--roadmap .l { justify-content: center; text-align: center; background: var(--surface); }
+.map--roadmap .rm-main .l { background: color-mix(in srgb, var(--p4) 10%, var(--surface)); }
 .map--roadmap .l.building { background: var(--bg); }
 .map--roadmap a.l:hover { transform: translateY(-2px); }
 

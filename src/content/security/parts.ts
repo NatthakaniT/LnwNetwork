@@ -1,158 +1,112 @@
 import type { Part } from '../types'
 import { build } from '../parts'
 
-// ภาคและบทเรียงตามผัง roadmap.sh/cyber-security: ภาค = กล่องเหลืองบนเส้นหลัก, บท = กล่องหัวข้อใต้กล่องนั้น
-// ไม่รวม CTFs กับ Certifications ข้างผัง เพราะเป็นแหล่งฝึกและใบรับรอง ไม่ใช่บทเรียน
-// ทุกบทยังเป็นโครง (building) เขียนบทเสร็จแล้วค่อยเพิ่ม readyLessons แบบ git/parts.ts
+// ภาคและบทตามผัง roadmap.sh/cyber-security: ภาค = กล่องเหลืองบนเส้นหลัก
+// ทุกกล่องในผังเป็น 1 บท คลิกเรียนทีละบท / กลุ่ม '' = หัวข้อหลักของภาค, กลุ่มอื่น = หัวข้อย่อยที่แตกกิ่งออกไป
+// ทุกบทยังเป็นโครง (building) เขียนบทเสร็จแล้วค่อยแทนที่ด้วยบทจริงแบบ git/parts.ts
+type Group = [groupTh: string, titles: string[]]
+
+// shortcut: รหัสบทนับตามลำดับในภาค (s<ภาค>-l<ลำดับ>) ถ้าแทรกบทกลางภาค รหัสบทหลังจากนั้นจะเลื่อน
+// ต้องเปลี่ยนเป็นรหัสตายตัวก่อนมีบทแรกที่พร้อมเรียน (ความคืบหน้าและไฟล์เสียงผูกกับรหัสบท)
+function part(n: number, titleTh: string, en: string, groups: Group[]): Part {
+  const rows = groups.flatMap(([g, ts]) => ts.map((t) => ({ g, t })))
+  const lessons = build(n, rows.map((r, i) => [`s${n}-l${i + 1}`, r.t]))
+  return { part: n, titleTh, examDomain: en, lessons: lessons.map((l, i) => (rows[i].g ? { ...l, groupTh: rows[i].g } : l)) }
+}
+
 export const securityParts: Part[] = [
-  {
-    part: 0, titleTh: 'ทักษะ IT พื้นฐาน', examDomain: 'Fundamental IT Skills',
-    lessons: build(0, [
-      ['s0-l1', 'ฮาร์ดแวร์ในคอมพิวเตอร์'],
-      ['s0-l2', 'การเชื่อมต่อแบบต่าง ๆ: NFC, WiFi, Bluetooth, Infrared'],
-      ['s0-l3', 'แก้ปัญหาแบบไม่ขึ้นกับระบบปฏิบัติการ'],
-      ['s0-l4', 'ชุดโปรแกรมยอดนิยม: MS Office, Google, iCloud'],
-      ['s0-l5', 'พื้นฐานเครือข่ายคอมพิวเตอร์'],
-    ]),
-  },
-  {
-    part: 1, titleTh: 'ระบบปฏิบัติการ', examDomain: 'Operating Systems · Windows, Linux, MacOS',
-    lessons: build(1, [
-      ['s1-l1', 'ติดตั้งและตั้งค่า'],
-      ['s1-l2', 'รุ่นต่าง ๆ ต่างกันยังไง'],
-      ['s1-l3', 'ใช้งานผ่าน GUI และ CLI'],
-      ['s1-l4', 'สิทธิ์ (Permissions)'],
-      ['s1-l5', 'ติดตั้งโปรแกรม'],
-      ['s1-l6', 'สร้าง อ่าน แก้ ลบไฟล์'],
-      ['s1-l7', 'แก้ปัญหา'],
-      ['s1-l8', 'คำสั่งที่ใช้บ่อย'],
-    ]),
-  },
-  {
-    part: 2, titleTh: 'ความรู้เครือข่าย', examDomain: 'Networking Knowledge',
-    lessons: build(2, [
-      ['s2-l1', 'OSI Model'],
-      ['s2-l2', 'โปรโตคอลที่ใช้บ่อย'],
-      ['s2-l3', 'พอร์ตที่ใช้บ่อย'],
-      ['s2-l4', 'SSL และ TLS เบื้องต้น'],
-      ['s2-l5', 'NAS และ SAN'],
-      ['s2-l6', 'Subnetting เบื้องต้น'],
-      ['s2-l7', 'IP สาธารณะกับ IP ส่วนตัว'],
-      ['s2-l8', 'ศัพท์ IP: localhost, loopback, CIDR, subnet mask, default gateway'],
-      ['s2-l9', 'ศัพท์เครือข่าย: VLAN, DMZ, ARP, NAT, DHCP, DNS, VPN'],
-      ['s2-l10', 'LAN, WAN, MAN, WLAN'],
-      ['s2-l11', 'หน้าที่ของ DHCP, DNS, NTP, IPAM'],
-      ['s2-l12', 'รูปแบบเครือข่าย: Star, Ring, Mesh, Bus'],
-      ['s2-l13', 'โปรโตคอล: SSH, RDP, FTP, SFTP, HTTP/HTTPS'],
-      ['s2-l14', 'Virtualization เบื้องต้น: Hypervisor, VM, Guest/Host OS'],
-      ['s2-l15', 'โปรแกรม Virtualization: VMware, VirtualBox, ESXi, Proxmox'],
-      ['s2-l16', 'เครื่องมือแก้ปัญหาเครือข่าย: ping, tracert, nslookup, nmap'],
-      ['s2-l17', 'วิธียืนยันตัวตน: Kerberos, RADIUS, LDAP, SSO'],
-    ]),
-  },
-  {
-    part: 3, titleTh: 'แนวคิดความปลอดภัย', examDomain: 'Security Skills and Knowledge',
-    lessons: build(3, [
-      ['s3-l1', 'เครื่องมือแฮกที่ใช้บ่อย'],
-      ['s3-l2', 'Exploit Framework'],
-      ['s3-l3', 'ป้องกันหลายชั้น (Defense in Depth)'],
-      ['s3-l4', 'Runbook'],
-      ['s3-l5', 'นิติวิทยาศาสตร์ดิจิทัลเบื้องต้น (Forensics)'],
-      ['s3-l6', 'ล่าภัยคุกคาม (Threat Hunting)'],
-      ['s3-l7', 'จัดการช่องโหว่ (Vulnerability Management)'],
-      ['s3-l8', 'Reverse Engineering เบื้องต้น'],
-      ['s3-l9', 'กติกาการทดสอบเจาะระบบ (Rules of Engagement)'],
-      ['s3-l10', 'Perimeter, DMZ และ Segmentation'],
-      ['s3-l11', 'Zero Trust'],
-      ['s3-l12', 'บทบาทของ Compliance และผู้ตรวจสอบ'],
-      ['s3-l13', 'ความเสี่ยงคืออะไร'],
-      ['s3-l14', 'สำรองข้อมูลและการฟื้นตัว'],
-      ['s3-l15', 'Cyber Kill Chain'],
-      ['s3-l16', 'MFA และ 2FA'],
-      ['s3-l17', 'Honeypot'],
-      ['s3-l18', 'Hardening ระบบปฏิบัติการ'],
-      ['s3-l19', 'การแยกระบบ (Isolation)'],
-      ['s3-l20', 'IDS และ IPS'],
-      ['s3-l21', 'Authentication กับ Authorization'],
-      ['s3-l22', 'ทีมสีน้ำเงิน แดง ม่วง'],
-      ['s3-l23', 'False Negative / False Positive'],
-      ['s3-l24', 'True Negative / True Positive'],
-      ['s3-l25', 'Threat Intel และ OSINT'],
-      ['s3-l26', 'Handshake'],
-      ['s3-l27', 'CIA Triad'],
-      ['s3-l28', 'ยกระดับสิทธิ์ (Privilege Escalation)'],
-      ['s3-l29', 'การโจมตีเว็บและ OWASP Top 10'],
-      ['s3-l30', 'มัลแวร์ทำงานยังไง มีแบบไหนบ้าง'],
-    ]),
-  },
-  {
-    part: 4, titleTh: 'เครื่องมือ มาตรฐาน และการรับมือ', examDomain: 'Security Skills and Knowledge',
-    lessons: build(4, [
-      ['s4-l1', 'เครื่องมือสืบหาและรับมือเหตุ: wireshark, tcpdump, FTK Imager, autopsy'],
-      ['s4-l2', 'วิทยาการเข้ารหัสเบื้องต้น: Hashing, Salting, PKI, Key Exchange'],
-      ['s4-l3', 'Framework: ATT&CK, Kill Chain, Diamond Model'],
-      ['s4-l4', 'มาตรฐาน: ISO, NIST, RMF, CIS, CSF'],
-      ['s4-l5', 'Distro สำหรับแฮก: Kali Linux, ParrotOS'],
-      ['s4-l6', 'SIEM และ SOAR'],
-      ['s4-l7', 'ใช้เครื่องมือผิดจุดประสงค์: LOLBAS, GTFOBins, WADComs'],
-      ['s4-l8', 'หาและอ่าน log: Event Logs, syslog, netflow, Packet Capture'],
-      ['s4-l9', 'แนวคิด Hardening: ACL, Patching, Group Policy, NAC, Jump Server'],
-      ['s4-l10', 'โปรโตคอลปลอดภัยกับไม่ปลอดภัย: FTP/SFTP, SSL/TLS, IPSEC, DNSSEC'],
-      ['s4-l11', 'ศัพท์ป้องกัน: Antivirus, EDR, DLP, Firewall, IDS/IPS, Sandboxing'],
-      ['s4-l12', 'ความปลอดภัย Wi-Fi: WEP, WPA, WPA2, WPA3, EAP, WPS'],
-      ['s4-l13', 'ขั้นตอนรับมือเหตุ (Incident Response)'],
-      ['s4-l14', 'จัดประเภทภัย: Zero Day, Known/Unknown, APT'],
-      ['s4-l15', 'เครื่องมือตรวจไฟล์และลิงก์: VirusTotal, any.run, urlscan, WHOIS'],
-      ['s4-l16', 'รู้ว่ากำลังคุยกับใคร: Stakeholders, HR, Legal, Compliance'],
-    ]),
-  },
-  {
-    part: 5, titleTh: 'รู้จักการโจมตี', examDomain: 'Attack Types and Differences',
-    lessons: build(5, [
-      ['s5-l1', 'Phishing, Vishing, Whaling, Smishing'],
-      ['s5-l2', 'Spam กับ Spim'],
-      ['s5-l3', 'แอบมอง ค้นขยะ เดินตามเข้าประตู'],
-      ['s5-l4', 'Zero Day'],
-      ['s5-l5', 'Social Engineering'],
-      ['s5-l6', 'สอดแนมและปลอมตัว (Reconnaissance, Impersonation)'],
-      ['s5-l7', 'Watering Hole และ Drive by'],
-      ['s5-l8', 'Typo Squatting'],
-      ['s5-l9', 'Brute Force กับ Password Spray'],
-      ['s5-l10', 'DoS กับ DDoS'],
-      ['s5-l11', 'MITM และ Spoofing'],
-      ['s5-l12', 'Evil Twin, Rogue Access Point, Deauth'],
-      ['s5-l13', 'DNS Poisoning'],
-      ['s5-l14', 'VLAN Hopping'],
-      ['s5-l15', 'Buffer Overflow และ Memory Leak'],
-      ['s5-l16', 'SQL Injection'],
-      ['s5-l17', 'XSS และ CSRF'],
-      ['s5-l18', 'Replay Attack และ Pass the Hash'],
-      ['s5-l19', 'Directory Traversal'],
-    ]),
-  },
-  {
-    part: 6, titleTh: 'ความปลอดภัยบนคลาวด์', examDomain: 'Cloud Skills and Knowledge',
-    lessons: build(6, [
-      ['s6-l1', 'ความปลอดภัยบนคลาวด์'],
-      ['s6-l2', 'คลาวด์กับเซิร์ฟเวอร์ในบริษัท (On-premises)'],
-      ['s6-l3', 'Infrastructure as Code'],
-      ['s6-l4', 'Serverless'],
-      ['s6-l5', 'ขั้นตอนขึ้นระบบบนคลาวด์'],
-      ['s6-l6', 'SaaS, PaaS, IaaS'],
-      ['s6-l7', 'Private, Public, Hybrid Cloud'],
-      ['s6-l8', 'AWS, GCP, Azure'],
-      ['s6-l9', 'ที่เก็บไฟล์บนคลาวด์: S3, Google Drive, OneDrive, Dropbox'],
-    ]),
-  },
-  {
-    part: 7, titleTh: 'การเขียนโปรแกรม', examDomain: 'Programming Skills',
-    lessons: build(7, [
-      ['s7-l1', 'Python'],
-      ['s7-l2', 'Go'],
-      ['s7-l3', 'JavaScript'],
-      ['s7-l4', 'C++'],
-      ['s7-l5', 'Bash'],
-      ['s7-l6', 'PowerShell'],
-    ]),
-  },
+  part(0, 'ทักษะ IT พื้นฐาน', 'Fundamental IT Skills', [
+    ['', ['ฮาร์ดแวร์ในคอมพิวเตอร์', 'การเชื่อมต่อแบบต่าง ๆ และหน้าที่']],
+    ['การเชื่อมต่อ', ['NFC', 'WiFi', 'Bluetooth', 'Infrared']],
+    ['', ['แก้ปัญหาแบบไม่ขึ้นกับระบบปฏิบัติการ', 'ชุดโปรแกรมยอดนิยม']],
+    ['ชุดโปรแกรม', ['MS Office Suite', 'iCloud', 'Google Suite']],
+    ['', ['พื้นฐานเครือข่ายคอมพิวเตอร์']],
+  ]),
+  part(1, 'ระบบปฏิบัติการ', 'Operating Systems', [
+    ['ระบบปฏิบัติการ', ['Windows', 'Linux', 'MacOS']],
+    ['', [
+      'ติดตั้งและตั้งค่า', 'รุ่นต่าง ๆ ต่างกันยังไง', 'ใช้งานผ่าน GUI และ CLI', 'สิทธิ์ (Permissions)',
+      'ติดตั้งโปรแกรม', 'สร้าง อ่าน แก้ ลบไฟล์', 'แก้ปัญหา', 'คำสั่งที่ใช้บ่อย',
+    ]],
+  ]),
+  part(2, 'ความรู้เครือข่าย', 'Networking Knowledge', [
+    ['', ['OSI Model', 'โปรโตคอลที่ใช้บ่อย', 'พอร์ตที่ใช้บ่อย', 'SSL และ TLS เบื้องต้น', 'NAS และ SAN', 'Subnetting เบื้องต้น', 'IP สาธารณะกับ IP ส่วนตัว']],
+    ['ศัพท์เรื่อง IP', ['localhost', 'loopback', 'CIDR', 'subnet mask', 'default gateway']],
+    ['ศัพท์เครือข่าย', ['VLAN', 'DMZ', 'ARP', 'VM', 'DHCP', 'DNS', 'NAT', 'IP', 'Router', 'Switch', 'VPN']],
+    ['ประเภทเครือข่าย', ['MAN', 'LAN', 'WAN', 'WLAN']],
+    ['หน้าที่ของแต่ละตัว', ['หน้าที่ของ DHCP', 'หน้าที่ของ DNS', 'หน้าที่ของ NTP', 'หน้าที่ของ IPAM']],
+    ['รูปแบบเครือข่าย (Topology)', ['Star', 'Ring', 'Mesh', 'Bus']],
+    ['โปรโตคอลเครือข่าย', ['SSH', 'RDP', 'FTP', 'SFTP', 'HTTP / HTTPS', 'SSL / TLS']],
+    ['Virtualization เบื้องต้น', ['Hypervisor', 'Virtual Machine', 'Guest OS', 'Host OS']],
+    ['โปรแกรม Virtualization', ['VMware', 'VirtualBox', 'ESXi', 'Proxmox']],
+    ['เครื่องมือแก้ปัญหา', [
+      'ipconfig', 'ping', 'dig', 'netstat', 'route', 'nmap', 'tcpdump', 'arp', 'tracert', 'nslookup', 'iptables',
+      'Packet Sniffers', 'Port Scanners', 'Protocol Analyzers',
+    ]],
+    ['วิธียืนยันตัวตน', ['Kerberos', 'RADIUS', 'LDAP', 'SSO', 'Certificates', 'Local Auth']],
+  ]),
+  part(3, 'แนวคิดความปลอดภัย', 'Security Skills and Knowledge', [
+    ['', [
+      'เครื่องมือแฮกที่ใช้บ่อย', 'Exploit Framework', 'ป้องกันหลายชั้น (Defense in Depth)', 'Runbook',
+      'นิติวิทยาศาสตร์ดิจิทัลเบื้องต้น (Forensics)', 'ล่าภัยคุกคาม (Threat Hunting)', 'จัดการช่องโหว่ (Vulnerability Management)',
+      'Reverse Engineering เบื้องต้น', 'กติกาการทดสอบเจาะระบบ (Rules of Engagement)', 'Perimeter, DMZ และ Segmentation',
+      'Zero Trust', 'บทบาทของ Compliance และผู้ตรวจสอบ', 'ความเสี่ยงคืออะไร', 'สำรองข้อมูลและการฟื้นตัว',
+      'Cyber Kill Chain', 'MFA และ 2FA', 'Honeypot', 'Hardening ระบบปฏิบัติการ', 'การแยกระบบ (Isolation)',
+      'IDS และ IPS', 'Authentication กับ Authorization', 'ทีมสีน้ำเงิน แดง ม่วง', 'False Negative / False Positive',
+      'True Negative / True Positive', 'Threat Intel และ OSINT', 'Handshake', 'CIA Triad',
+      'ยกระดับสิทธิ์ (Privilege Escalation)', 'การโจมตีเว็บและ OWASP Top 10', 'มัลแวร์ทำงานยังไง มีแบบไหนบ้าง',
+    ]],
+  ]),
+  part(4, 'เครื่องมือ มาตรฐาน และการรับมือ', 'Security Skills and Knowledge', [
+    ['เครื่องมือสืบหาและรับมือเหตุ', [
+      'nmap', 'tracert', 'nslookup', 'dig', 'curl', 'ipconfig', 'hping', 'ping', 'arp', 'cat', 'dd', 'head', 'tail', 'grep',
+      'wireshark', 'winhex', 'memdump', 'FTK Imager', 'autopsy',
+    ]],
+    ['วิทยาการเข้ารหัสเบื้องต้น', ['Salting', 'Hashing', 'Key Exchange', 'PKI', 'Private vs Public Keys', 'Obfuscation']],
+    ['Framework', ['ATT&CK', 'Kill Chain', 'Diamond Model']],
+    ['มาตรฐาน', ['ISO', 'NIST', 'RMF', 'CIS', 'CSF']],
+    ['Distro สำหรับแฮก', ['ParrotOS', 'Kali Linux']],
+    ['SIEM และ SOAR', ['SIEM', 'SOAR']],
+    ['ใช้เครื่องมือผิดจุดประสงค์', ['LOLBAS', 'GTFOBins', 'WADComs']],
+    ['หาและอ่าน log', ['Event Logs', 'syslogs', 'netflow', 'Packet Captures', 'Firewall Logs']],
+    ['แนวคิด Hardening', ['MAC-based', 'NAC-based', 'Port Blocking', 'Group Policy', 'ACLs', 'Sinkholes', 'Patching', 'Jump Server', 'Endpoint Security']],
+    ['โปรโตคอลปลอดภัยกับไม่ปลอดภัย', ['FTP vs SFTP', 'SSL vs TLS', 'IPSEC', 'DNSSEC', 'LDAPS', 'SRTP', 'S/MIME']],
+    ['ศัพท์ที่ต้องรู้', [
+      'Antivirus', 'Antimalware', 'EDR', 'DLP', 'Firewall & Nextgen Firewall', 'HIPS', 'NIDS', 'NIPS',
+      'Host Based Firewall', 'Sandboxing', 'ACL', 'EAP vs PEAP', 'WPS', 'WPA vs WPA2 vs WPA3 vs WEP',
+    ]],
+    ['ขั้นตอนรับมือเหตุ (Incident Response)', ['Preparation', 'Identification', 'Containment', 'Eradication', 'Recovery', 'Lessons Learned']],
+    ['จัดประเภทภัย', ['Zero Day', 'Known vs Unknown', 'APT']],
+    ['เครื่องมือที่ใช้บ่อย', ['VirusTotal', 'Joe Sandbox', 'any.run', 'urlvoid', 'urlscan', 'WHOIS']],
+    ['รู้ว่ากำลังคุยกับใคร', ['Stakeholders', 'HR', 'Legal', 'Compliance', 'Management']],
+  ]),
+  part(5, 'รู้จักการโจมตี', 'Attack Types and Differences', [
+    ['ประเภทการโจมตี', [
+      'Phishing', 'Vishing', 'Whaling', 'Smishing', 'Spam vs Spim', 'Shoulder Surfing', 'Dumpster Diving', 'Tailgating',
+      'Zero day', 'Social Engineering', 'Reconnaissance', 'Impersonation', 'Watering Hole Attack', 'Drive by Attack',
+      'Typo Squatting', 'Brute Force vs Password Spray',
+    ]],
+    ['การโจมตีที่พบบ่อย', [
+      'DoS vs DDoS', 'MITM', 'Spoofing', 'Evil Twin', 'DNS Poisoning', 'Deauth Attack', 'VLAN Hopping', 'Rogue Access Point',
+      'Buffer Overflow', 'Memory Leak', 'SQL Injection', 'XSS', 'CSRF', 'Replay Attack', 'Pass the Hash', 'Directory Traversal',
+    ]],
+  ]),
+  part(6, 'ความปลอดภัยบนคลาวด์', 'Cloud Skills and Knowledge', [
+    ['', [
+      'ความปลอดภัยบนคลาวด์', 'คลาวด์กับเซิร์ฟเวอร์ในบริษัท (On-premises)', 'Infrastructure as Code', 'Serverless',
+      'ขั้นตอนขึ้นระบบบนคลาวด์',
+    ]],
+    ['บริการคลาวด์', ['SaaS', 'PaaS', 'IaaS']],
+    ['รูปแบบคลาวด์', ['Private', 'Public', 'Hybrid']],
+    ['ผู้ให้บริการคลาวด์', ['AWS', 'GCP', 'Azure']],
+    ['ที่เก็บไฟล์บนคลาวด์', ['S3', 'Dropbox', 'Box', 'OneDrive', 'Google Drive', 'iCloud']],
+  ]),
+  part(7, 'การเขียนโปรแกรม', 'Programming Skills', [
+    ['', ['Python', 'Go', 'JavaScript', 'C++', 'Bash', 'PowerShell']],
+  ]),
+  part(8, 'แหล่งฝึกและใบรับรอง', 'CTFs & Certifications', [
+    ['CTF (Capture the Flag)', ['HackTheBox', 'TryHackMe', 'VulnHub', 'picoCTF', 'SANS Holiday Hack Challenge']],
+    ['ใบรับรองขั้นต้น', ['CompTIA A+', 'CompTIA Linux+', 'CompTIA Network+', 'CCNA', 'CompTIA Security+']],
+    ['ใบรับรองขั้นสูง', ['CEH', 'CISA', 'CISM', 'GSEC', 'GPEN', 'GWAPT', 'GIAC', 'OSCP', 'CREST', 'CISSP']],
+  ]),
 ]

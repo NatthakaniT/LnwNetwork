@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
-import { CourseMap } from './CourseMap'
+import { CourseMap, roadmapGroups } from './CourseMap'
+import { courseById } from '../content/courses'
 import { fixture, memoryStorage } from './fixture'
 import { course } from '../content'
 import { saveProgress } from '../progress/progress'
@@ -160,5 +161,14 @@ describe('CourseMap', () => {
   it('styles.css no longer holds map rules (moved to map.css)', async () => {
     const css = await readCss('../styles.css')
     for (const sel of ['.part', '.l', '.l.now', '.bar', '.map', '.notice']) expect(rulesFor(css, sel), sel).toBe('')
+  })
+
+  it('roadmap: หัวข้อหลักกับกลุ่มหัวข้อย่อยแยกกล่อง เรียงตามที่เจอครั้งแรก', () => {
+    const ls = [mk('x1', 0, 1), mk('x2', 0, 2, { groupTh: 'ย่อย' }), mk('x3', 0, 3), mk('x4', 0, 4, { groupTh: 'ย่อย' })]
+    expect(roadmapGroups(ls).map(([g, xs]) => [g, xs.map((l) => l.id)])).toEqual([['', ['x1', 'x3']], ['ย่อย', ['x2', 'x4']]])
+    const security = courseById('security')!
+    render(<CourseMap course={security} storage={storage} />)
+    expect(screen.getByRole('heading', { level: 3, name: 'การเชื่อมต่อ' })).toBeInTheDocument()
+    expect(document.querySelectorAll('.map--roadmap .l')).toHaveLength(security.parts.flatMap((p) => p.lessons).length)
   })
 })

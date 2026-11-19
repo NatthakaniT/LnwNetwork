@@ -28,6 +28,13 @@ interface Props {
 
 type ChipState = 'done' | 'now' | 'lock' | 'building'
 
+/** แบ่งบทของภาคเป็นกลุ่มตาม groupTh เรียงตามที่เจอครั้งแรก ('' = หัวข้อหลักของภาค) */
+export function roadmapGroups(ls: Lesson[]): [string, Lesson[]][] {
+  const m = new Map<string, Lesson[]>()
+  for (const l of ls) m.set(l.groupTh ?? '', [...(m.get(l.groupTh ?? '') ?? []), l])
+  return [...m]
+}
+
 export function CourseMap({ course = ccna, parts = course.parts, storage, notice, onDismissNotice }: Props) {
   const [progress] = useState(() => loadProgress(storage, course.storageKey))
   const pct = percentComplete(parts, progress)
@@ -49,6 +56,16 @@ export function CourseMap({ course = ccna, parts = course.parts, storage, notice
   const label = (l: Lesson) => (l.analogyTh ? `${l.titleTh} (${l.analogyTh})` : l.titleTh)
 
   const time = (l: Lesson) => <small className="l-time">⏱ {studyTime([l])}</small>
+
+  const chip = (l: Lesson) => {
+    const s = stateOf(l)
+    if (s === 'done') return <a key={l.id} className="l done" href={`#/lesson/${l.id}`}>✅ {label(l)} <Stars n={stars(progress.scores?.[l.id])} />{time(l)}</a>
+    if (s === 'now') return <a key={l.id} className="l now" href={`#/lesson/${l.id}`}>▶ {label(l)}{time(l)}</a>
+    if (s === 'building') {
+      return <span key={l.id} className="l building">{label(l)} <small>กำลังทำ</small></span>
+    }
+    return <span key={l.id} className="l lock">🔒 {label(l)}{time(l)}</span>
+  }
 
   const partStyle = (n: number) => {
     const c = PART_COLORS[n] ?? PART_COLORS[((n % 7) + 7) % 7]
@@ -109,17 +126,15 @@ export function CourseMap({ course = ccna, parts = course.parts, storage, notice
               <h2>{p.titleTh}</h2>
               <div className="why">{p.examDomain}</div>
               {readyIn(p) > 0 && <div className="part-time">⏱ {studyTime(p.lessons)}</div>}
-              <div className="ls">
-                {p.lessons.map((l, i) => {
-                  const s = states[i]
-                  if (s === 'done') return <a key={l.id} className="l done" href={`#/lesson/${l.id}`}>✅ {label(l)} <Stars n={stars(progress.scores?.[l.id])} />{time(l)}</a>
-                  if (s === 'now') return <a key={l.id} className="l now" href={`#/lesson/${l.id}`}>▶ {label(l)}{time(l)}</a>
-                  if (s === 'building') {
-                    return <span key={l.id} className="l building">{label(l)} <small>กำลังทำ</small></span>
-                  }
-                  return <span key={l.id} className="l lock">🔒 {label(l)}{time(l)}</span>
-                })}
-              </div>
+              {course.layout === 'roadmap' ? (
+                <div className="rm-body">
+                  {roadmapGroups(p.lessons).map(([g, ls]) => g
+                    ? <div className="rm-group" key={g}><h3>{g}</h3><div className="ls">{ls.map(chip)}</div></div>
+                    : <div className="ls rm-main" key="">{ls.map(chip)}</div>)}
+                </div>
+              ) : (
+                <div className="ls">{p.lessons.map(chip)}</div>
+              )}
             </section>
           )
         })}
