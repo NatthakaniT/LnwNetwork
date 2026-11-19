@@ -4,11 +4,12 @@ import { glossary } from './glossary'
 import { gitParts } from './git/parts'
 import { gitGlossary } from './git/glossary'
 import { securityParts } from './security/parts'
+import { securityGlossary } from './security/glossary'
 
 export const courses: Course[] = [
   { id: 'ccna', titleTh: 'CCNA', taglineTh: 'แบบเข้าใจจริง', parts, glossary, storageKey: 'lnw-ccna-progress-v1', requireEnglishQuiz: true },
   { id: 'git', titleTh: 'Git & GitHub', taglineTh: 'ทำงานเป็นทีมกับเพื่อน', parts: gitParts, glossary: gitGlossary, storageKey: 'lnw-git-progress-v1', requireEnglishQuiz: false },
-  { id: 'security', titleTh: 'Cybersecurity', taglineTh: 'ป้องกันตัวเองในโลกออนไลน์', parts: securityParts, glossary: [], storageKey: 'lnw-security-progress-v1', requireEnglishQuiz: false, layout: 'roadmap' },
+  { id: 'security', titleTh: 'Cybersecurity', taglineTh: 'ป้องกันตัวเองในโลกออนไลน์', parts: securityParts, glossary: securityGlossary, storageKey: 'lnw-security-progress-v1', requireEnglishQuiz: false, layout: 'roadmap' },
 ]
 export const ccna = courses[0]
 

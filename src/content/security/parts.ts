@@ -1,16 +1,24 @@
-import type { Part } from '../types'
+import type { Lesson, Part } from '../types'
 import { build } from '../parts'
+import { lesson as s0l1 } from './lessons/s0-l1'
 
 // ภาคและบทตามผัง roadmap.sh/cyber-security: ภาค = กล่องเหลืองบนเส้นหลัก
 // ทุกกล่องในผังเป็น 1 บท คลิกเรียนทีละบท / กลุ่ม '' = หัวข้อหลักของภาค, กลุ่มอื่น = หัวข้อย่อยที่แตกกิ่งออกไป
-// ทุกบทยังเป็นโครง (building) เขียนบทเสร็จแล้วค่อยแทนที่ด้วยบทจริงแบบ git/parts.ts
+// บทที่ยังไม่เขียนเป็นโครง (building) เขียนเสร็จแล้วใส่ใน readyLessons
 type Group = [groupTh: string, titles: string[]]
 
+/** บทที่เขียนเสร็จแล้ว แทนที่โครงบทที่รหัสเดียวกัน */
+const readyLessons: Lesson[] = [s0l1]
+
 // shortcut: รหัสบทนับตามลำดับในภาค (s<ภาค>-l<ลำดับ>) ถ้าแทรกบทกลางภาค รหัสบทหลังจากนั้นจะเลื่อน
-// ต้องเปลี่ยนเป็นรหัสตายตัวก่อนมีบทแรกที่พร้อมเรียน (ความคืบหน้าและไฟล์เสียงผูกกับรหัสบท)
+// ความคืบหน้าและไฟล์เสียงผูกกับรหัสบท จึงเช็กว่าบทที่พร้อมแล้วยังตรงกับชื่อบทในผัง ถ้าเลื่อนจะพังตั้งแต่โหลด
 function part(n: number, titleTh: string, en: string, groups: Group[]): Part {
   const rows = groups.flatMap(([g, ts]) => ts.map((t) => ({ g, t })))
-  const lessons = build(n, rows.map((r, i) => [`s${n}-l${i + 1}`, r.t]))
+  const lessons = build(n, rows.map((r, i) => [`s${n}-l${i + 1}`, r.t])).map((l) => {
+    const r = readyLessons.find((x) => x.id === l.id)
+    if (r && (r.titleTh !== l.titleTh || r.order !== l.order)) throw new Error(`บท ${l.id}: ชื่อหรือลำดับไม่ตรงกับผัง (${r.titleTh} ≠ ${l.titleTh}) รหัสบทเลื่อนหรือเปล่า`)
+    return r ?? l
+  })
   return { part: n, titleTh, examDomain: en, lessons: lessons.map((l, i) => (rows[i].g ? { ...l, groupTh: rows[i].g } : l)) }
 }
 

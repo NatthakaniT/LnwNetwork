@@ -1,0 +1,328 @@
+# แผนที่วิชา Cybersecurity ของ LnwNetwork (สร้างจากสคริปต์ ห้ามแก้มือ)
+
+เรียงตามลำดับที่ผู้เรียนเรียน ผู้เรียนรู้เรื่องในบทก่อนหน้าทั้งหมด รวมบทที่เรียนอยู่ตอนนี้ แต่ยังไม่รู้เรื่องในบทที่อยู่หลังบทนั้น
+
+"สอน:" คือศัพท์ที่บทนั้นสอนเป็นครั้งแรก / "ต่อจาก:" คือบทก่อนหน้าที่บทนั้นต้องใช้ความรู้
+
+## ภาค 0 · ทักษะ IT พื้นฐาน
+
+- ฮาร์ดแวร์ในคอมพิวเตอร์ (ครัวร้านอาหาร) — พร้อมเรียน
+  - สอน: CPU, RAM, SSD / HDD, Mainboard, PSU, GPU
+- การเชื่อมต่อแบบต่าง ๆ และหน้าที่ — กำลังทำ
+- NFC — กำลังทำ
+- WiFi — กำลังทำ
+- Bluetooth — กำลังทำ
+- Infrared — กำลังทำ
+- แก้ปัญหาแบบไม่ขึ้นกับระบบปฏิบัติการ — กำลังทำ
+- ชุดโปรแกรมยอดนิยม — กำลังทำ
+- MS Office Suite — กำลังทำ
+- iCloud — กำลังทำ
+- Google Suite — กำลังทำ
+- พื้นฐานเครือข่ายคอมพิวเตอร์ — กำลังทำ
+
+## ภาค 1 · ระบบปฏิบัติการ
+
+- Windows — กำลังทำ
+- Linux — กำลังทำ
+- MacOS — กำลังทำ
+- ติดตั้งและตั้งค่า — กำลังทำ
+- รุ่นต่าง ๆ ต่างกันยังไง — กำลังทำ
+- ใช้งานผ่าน GUI และ CLI — กำลังทำ
+- สิทธิ์ (Permissions) — กำลังทำ
+- ติดตั้งโปรแกรม — กำลังทำ
+- สร้าง อ่าน แก้ ลบไฟล์ — กำลังทำ
+- แก้ปัญหา — กำลังทำ
+- คำสั่งที่ใช้บ่อย — กำลังทำ
+
+## ภาค 2 · ความรู้เครือข่าย
+
+- OSI Model — กำลังทำ
+- โปรโตคอลที่ใช้บ่อย — กำลังทำ
+- พอร์ตที่ใช้บ่อย — กำลังทำ
+- SSL และ TLS เบื้องต้น — กำลังทำ
+- NAS และ SAN — กำลังทำ
+- Subnetting เบื้องต้น — กำลังทำ
+- IP สาธารณะกับ IP ส่วนตัว — กำลังทำ
+- localhost — กำลังทำ
+- loopback — กำลังทำ
+- CIDR — กำลังทำ
+- subnet mask — กำลังทำ
+- default gateway — กำลังทำ
+- VLAN — กำลังทำ
+- DMZ — กำลังทำ
+- ARP — กำลังทำ
+- VM — กำลังทำ
+- DHCP — กำลังทำ
+- DNS — กำลังทำ
+- NAT — กำลังทำ
+- IP — กำลังทำ
+- Router — กำลังทำ
+- Switch — กำลังทำ
+- VPN — กำลังทำ
+- MAN — กำลังทำ
+- LAN — กำลังทำ
+- WAN — กำลังทำ
+- WLAN — กำลังทำ
+- หน้าที่ของ DHCP — กำลังทำ
+- หน้าที่ของ DNS — กำลังทำ
+- หน้าที่ของ NTP — กำลังทำ
+- หน้าที่ของ IPAM — กำลังทำ
+- Star — กำลังทำ
+- Ring — กำลังทำ
+- Mesh — กำลังทำ
+- Bus — กำลังทำ
+- SSH — กำลังทำ
+- RDP — กำลังทำ
+- FTP — กำลังทำ
+- SFTP — กำลังทำ
+- HTTP / HTTPS — กำลังทำ
+- SSL / TLS — กำลังทำ
+- Hypervisor — กำลังทำ
+- Virtual Machine — กำลังทำ
+- Guest OS — กำลังทำ
+- Host OS — กำลังทำ
+- VMware — กำลังทำ
+- VirtualBox — กำลังทำ
+- ESXi — กำลังทำ
+- Proxmox — กำลังทำ
+- ipconfig — กำลังทำ
+- ping — กำลังทำ
+- dig — กำลังทำ
+- netstat — กำลังทำ
+- route — กำลังทำ
+- nmap — กำลังทำ
+- tcpdump — กำลังทำ
+- arp — กำลังทำ
+- tracert — กำลังทำ
+- nslookup — กำลังทำ
+- iptables — กำลังทำ
+- Packet Sniffers — กำลังทำ
+- Port Scanners — กำลังทำ
+- Protocol Analyzers — กำลังทำ
+- Kerberos — กำลังทำ
+- RADIUS — กำลังทำ
+- LDAP — กำลังทำ
+- SSO — กำลังทำ
+- Certificates — กำลังทำ
+- Local Auth — กำลังทำ
+
+## ภาค 3 · แนวคิดความปลอดภัย
+
+- เครื่องมือแฮกที่ใช้บ่อย — กำลังทำ
+- Exploit Framework — กำลังทำ
+- ป้องกันหลายชั้น (Defense in Depth) — กำลังทำ
+- Runbook — กำลังทำ
+- นิติวิทยาศาสตร์ดิจิทัลเบื้องต้น (Forensics) — กำลังทำ
+- ล่าภัยคุกคาม (Threat Hunting) — กำลังทำ
+- จัดการช่องโหว่ (Vulnerability Management) — กำลังทำ
+- Reverse Engineering เบื้องต้น — กำลังทำ
+- กติกาการทดสอบเจาะระบบ (Rules of Engagement) — กำลังทำ
+- Perimeter, DMZ และ Segmentation — กำลังทำ
+- Zero Trust — กำลังทำ
+- บทบาทของ Compliance และผู้ตรวจสอบ — กำลังทำ
+- ความเสี่ยงคืออะไร — กำลังทำ
+- สำรองข้อมูลและการฟื้นตัว — กำลังทำ
+- Cyber Kill Chain — กำลังทำ
+- MFA และ 2FA — กำลังทำ
+- Honeypot — กำลังทำ
+- Hardening ระบบปฏิบัติการ — กำลังทำ
+- การแยกระบบ (Isolation) — กำลังทำ
+- IDS และ IPS — กำลังทำ
+- Authentication กับ Authorization — กำลังทำ
+- ทีมสีน้ำเงิน แดง ม่วง — กำลังทำ
+- False Negative / False Positive — กำลังทำ
+- True Negative / True Positive — กำลังทำ
+- Threat Intel และ OSINT — กำลังทำ
+- Handshake — กำลังทำ
+- CIA Triad — กำลังทำ
+- ยกระดับสิทธิ์ (Privilege Escalation) — กำลังทำ
+- การโจมตีเว็บและ OWASP Top 10 — กำลังทำ
+- มัลแวร์ทำงานยังไง มีแบบไหนบ้าง — กำลังทำ
+
+## ภาค 4 · เครื่องมือ มาตรฐาน และการรับมือ
+
+- nmap — กำลังทำ
+- tracert — กำลังทำ
+- nslookup — กำลังทำ
+- dig — กำลังทำ
+- curl — กำลังทำ
+- ipconfig — กำลังทำ
+- hping — กำลังทำ
+- ping — กำลังทำ
+- arp — กำลังทำ
+- cat — กำลังทำ
+- dd — กำลังทำ
+- head — กำลังทำ
+- tail — กำลังทำ
+- grep — กำลังทำ
+- wireshark — กำลังทำ
+- winhex — กำลังทำ
+- memdump — กำลังทำ
+- FTK Imager — กำลังทำ
+- autopsy — กำลังทำ
+- Salting — กำลังทำ
+- Hashing — กำลังทำ
+- Key Exchange — กำลังทำ
+- PKI — กำลังทำ
+- Private vs Public Keys — กำลังทำ
+- Obfuscation — กำลังทำ
+- ATT&CK — กำลังทำ
+- Kill Chain — กำลังทำ
+- Diamond Model — กำลังทำ
+- ISO — กำลังทำ
+- NIST — กำลังทำ
+- RMF — กำลังทำ
+- CIS — กำลังทำ
+- CSF — กำลังทำ
+- ParrotOS — กำลังทำ
+- Kali Linux — กำลังทำ
+- SIEM — กำลังทำ
+- SOAR — กำลังทำ
+- LOLBAS — กำลังทำ
+- GTFOBins — กำลังทำ
+- WADComs — กำลังทำ
+- Event Logs — กำลังทำ
+- syslogs — กำลังทำ
+- netflow — กำลังทำ
+- Packet Captures — กำลังทำ
+- Firewall Logs — กำลังทำ
+- MAC-based — กำลังทำ
+- NAC-based — กำลังทำ
+- Port Blocking — กำลังทำ
+- Group Policy — กำลังทำ
+- ACLs — กำลังทำ
+- Sinkholes — กำลังทำ
+- Patching — กำลังทำ
+- Jump Server — กำลังทำ
+- Endpoint Security — กำลังทำ
+- FTP vs SFTP — กำลังทำ
+- SSL vs TLS — กำลังทำ
+- IPSEC — กำลังทำ
+- DNSSEC — กำลังทำ
+- LDAPS — กำลังทำ
+- SRTP — กำลังทำ
+- S/MIME — กำลังทำ
+- Antivirus — กำลังทำ
+- Antimalware — กำลังทำ
+- EDR — กำลังทำ
+- DLP — กำลังทำ
+- Firewall & Nextgen Firewall — กำลังทำ
+- HIPS — กำลังทำ
+- NIDS — กำลังทำ
+- NIPS — กำลังทำ
+- Host Based Firewall — กำลังทำ
+- Sandboxing — กำลังทำ
+- ACL — กำลังทำ
+- EAP vs PEAP — กำลังทำ
+- WPS — กำลังทำ
+- WPA vs WPA2 vs WPA3 vs WEP — กำลังทำ
+- Preparation — กำลังทำ
+- Identification — กำลังทำ
+- Containment — กำลังทำ
+- Eradication — กำลังทำ
+- Recovery — กำลังทำ
+- Lessons Learned — กำลังทำ
+- Zero Day — กำลังทำ
+- Known vs Unknown — กำลังทำ
+- APT — กำลังทำ
+- VirusTotal — กำลังทำ
+- Joe Sandbox — กำลังทำ
+- any.run — กำลังทำ
+- urlvoid — กำลังทำ
+- urlscan — กำลังทำ
+- WHOIS — กำลังทำ
+- Stakeholders — กำลังทำ
+- HR — กำลังทำ
+- Legal — กำลังทำ
+- Compliance — กำลังทำ
+- Management — กำลังทำ
+
+## ภาค 5 · รู้จักการโจมตี
+
+- Phishing — กำลังทำ
+- Vishing — กำลังทำ
+- Whaling — กำลังทำ
+- Smishing — กำลังทำ
+- Spam vs Spim — กำลังทำ
+- Shoulder Surfing — กำลังทำ
+- Dumpster Diving — กำลังทำ
+- Tailgating — กำลังทำ
+- Zero day — กำลังทำ
+- Social Engineering — กำลังทำ
+- Reconnaissance — กำลังทำ
+- Impersonation — กำลังทำ
+- Watering Hole Attack — กำลังทำ
+- Drive by Attack — กำลังทำ
+- Typo Squatting — กำลังทำ
+- Brute Force vs Password Spray — กำลังทำ
+- DoS vs DDoS — กำลังทำ
+- MITM — กำลังทำ
+- Spoofing — กำลังทำ
+- Evil Twin — กำลังทำ
+- DNS Poisoning — กำลังทำ
+- Deauth Attack — กำลังทำ
+- VLAN Hopping — กำลังทำ
+- Rogue Access Point — กำลังทำ
+- Buffer Overflow — กำลังทำ
+- Memory Leak — กำลังทำ
+- SQL Injection — กำลังทำ
+- XSS — กำลังทำ
+- CSRF — กำลังทำ
+- Replay Attack — กำลังทำ
+- Pass the Hash — กำลังทำ
+- Directory Traversal — กำลังทำ
+
+## ภาค 6 · ความปลอดภัยบนคลาวด์
+
+- ความปลอดภัยบนคลาวด์ — กำลังทำ
+- คลาวด์กับเซิร์ฟเวอร์ในบริษัท (On-premises) — กำลังทำ
+- Infrastructure as Code — กำลังทำ
+- Serverless — กำลังทำ
+- ขั้นตอนขึ้นระบบบนคลาวด์ — กำลังทำ
+- SaaS — กำลังทำ
+- PaaS — กำลังทำ
+- IaaS — กำลังทำ
+- Private — กำลังทำ
+- Public — กำลังทำ
+- Hybrid — กำลังทำ
+- AWS — กำลังทำ
+- GCP — กำลังทำ
+- Azure — กำลังทำ
+- S3 — กำลังทำ
+- Dropbox — กำลังทำ
+- Box — กำลังทำ
+- OneDrive — กำลังทำ
+- Google Drive — กำลังทำ
+- iCloud — กำลังทำ
+
+## ภาค 7 · การเขียนโปรแกรม
+
+- Python — กำลังทำ
+- Go — กำลังทำ
+- JavaScript — กำลังทำ
+- C++ — กำลังทำ
+- Bash — กำลังทำ
+- PowerShell — กำลังทำ
+
+## ภาค 8 · แหล่งฝึกและใบรับรอง
+
+- HackTheBox — กำลังทำ
+- TryHackMe — กำลังทำ
+- VulnHub — กำลังทำ
+- picoCTF — กำลังทำ
+- SANS Holiday Hack Challenge — กำลังทำ
+- CompTIA A+ — กำลังทำ
+- CompTIA Linux+ — กำลังทำ
+- CompTIA Network+ — กำลังทำ
+- CCNA — กำลังทำ
+- CompTIA Security+ — กำลังทำ
+- CEH — กำลังทำ
+- CISA — กำลังทำ
+- CISM — กำลังทำ
+- GSEC — กำลังทำ
+- GPEN — กำลังทำ
+- GWAPT — กำลังทำ
+- GIAC — กำลังทำ
+- OSCP — กำลังทำ
+- CREST — กำลังทำ
+- CISSP — กำลังทำ
