@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ActivityLab } from '../content/types'
 import { RichText } from '../glossary/RichText'
+import { RichBlock } from '../glossary/RichBlock'
 import './lab.css'
 
 const MOVED_MS = 350
@@ -104,8 +105,8 @@ export function ActivityView({ lab, onDone, shuffle = fisherYates, termIds = [] 
         </ul>
       )}
       <button type="button" className="activity-check" onClick={check}>ตรวจคำตอบ</button>
-      {result === 'right' && <p key={checkNo} className="lab-result ok pop-in" role="status">ถูกต้อง! 🎉 <RichText text={lab.rightTh ?? lab.explainTh} termIds={termIds} /></p>}
-      {result === 'wrong' && <p key={checkNo} className="lab-result bad pop-in" role="status">ยังไม่ถูก ลองใหม่อีกที — <RichText text={lab.explainTh} termIds={termIds} /></p>}
+      {result === 'right' && <div key={checkNo} className="lab-result ok pop-in" role="status"><RichBlock text={lab.rightTh ?? lab.explainTh} termIds={termIds} lead="ถูกต้อง! 🎉" /></div>}
+      {result === 'wrong' && <div key={checkNo} className="lab-result bad pop-in" role="status"><RichBlock text={lab.explainTh} termIds={termIds} lead="ยังไม่ถูก ลองใหม่อีกที —" /></div>}
     </section>
   )
 }

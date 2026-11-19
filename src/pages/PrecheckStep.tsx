@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Part, PrecheckQuestion, Requirement } from '../content/types'
 import { RichText } from '../glossary/RichText'
+import { RichBlock } from '../glossary/RichBlock'
 import { isCorrect } from '../quiz/grade'
 import '../quiz/quiz.css'
 
@@ -47,7 +48,7 @@ function Item({ q, requires, parts, termIds }: { q: PrecheckQuestion } & Pick<Pr
       ) : (
         <>
           <p className={ok ? 'quiz-ok' : 'quiz-bad'}>{ok ? 'ถูกแล้ว!' : 'ยังไม่ถูกนะ'}</p>
-          <p className="quiz-explain"><RichText text={q.explainTh} termIds={termIds} /></p>
+          <div className="quiz-explain"><RichBlock text={q.explainTh} termIds={termIds} /></div>
           {!ok && review && <p><a href={`#/lesson/${review.id}`}>ทบทวนบท "{review.titleTh}"</a></p>}
         </>
       )}

@@ -100,6 +100,8 @@
 .lab-result::before { font-weight: 900; margin-right: 0.4rem; }
 .lab-result.ok { color: var(--ok); border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
 .lab-result.ok::before { content: '✓'; }
+/* คำโค้ชแบบหลายบรรทัด (RichBlock): เครื่องหมาย ✓ ✗ อยู่ซ้ายของข้อความทั้งก้อน */
+.lab-result:has(> .rich) { display: flex; gap: 0.4rem; align-items: flex-start; }
 .lab-result.bad { color: var(--bad); border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)); }
 .lab-result.bad::before { content: '✗'; }
 .lab-result.warn { color: var(--warn); }

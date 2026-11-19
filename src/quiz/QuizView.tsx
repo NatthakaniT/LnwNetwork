@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { QuizQuestion } from '../content/types'
 import { RichText } from '../glossary/RichText'
+import { RichBlock } from '../glossary/RichBlock'
 import { grade, isCorrect } from './grade'
 import './quiz.css'
 
@@ -174,7 +175,7 @@ export function QuizView({ questions, onPass, shuffle = fisherYates, termIds = [
       ) : (
         <>
           <p className={ok ? 'quiz-ok' : 'quiz-bad'}>{ok ? 'ถูกแล้ว!' : 'ยังไม่ถูกนะ'}</p>
-          {!ok && <p className="quiz-explain"><RichText text={q.explainTh} termIds={termIds} /></p>}
+          {!ok && <div className="quiz-explain"><RichBlock text={q.explainTh} termIds={termIds} /></div>}
           <button
             type="button"
             className="quiz-btn"

@@ -193,3 +193,17 @@ a { color: var(--link); }
 }
 @keyframes blink { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .hud-tag .dot { animation: none; } }
+
+/* ---------- ข้อความบทเรียนแบบจัดรูปแบบเหมือนแชท (RichBlock) ---------- */
+.rich p { margin: 0 0 6px; }
+.rich ul { margin: 0 0 6px; padding-left: 1.2em; }
+.rich li { margin: 2px 0; }
+.rich > :last-child { margin-bottom: 0; }
+.rich-note {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
+}

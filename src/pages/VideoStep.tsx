@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { VideoRef } from '../content/types'
-import { RichText } from '../glossary/RichText'
+import { RichBlock } from '../glossary/RichBlock'
 import './lesson.css'
 
 export const VIDEO_TIMEOUT_MS = 15000
@@ -29,7 +29,7 @@ export function VideoStep({ videos, onNext, termIds = [] }: { videos: VideoRef[]
     <section className="video-step">
       {video ? (
         <>
-          {video.noteTh && <p className="video-note sticker-note"><span aria-hidden="true">📌 </span><RichText text={video.noteTh} termIds={termIds} /></p>}
+          {video.noteTh && <div className="video-note sticker-note"><RichBlock text={video.noteTh} termIds={termIds} lead={<span aria-hidden="true">📌</span>} /></div>}
           <div className="video-frame">
             <iframe
               key={video.youtubeId + (video.startSec ?? '')}

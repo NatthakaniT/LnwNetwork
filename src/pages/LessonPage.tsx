@@ -15,6 +15,7 @@ import { navigate } from '../router'
 import { VideoStep } from './VideoStep'
 import { PrecheckStep } from './PrecheckStep'
 import { RichText } from '../glossary/RichText'
+import { RichBlock } from '../glossary/RichBlock'
 import { GlossaryContext } from '../glossary/context'
 import { AskTutor } from '../tutor/AskTutor'
 import { tutorPrompt } from '../tutor/tutorPrompt'
@@ -216,7 +217,7 @@ function LessonBody({ lesson, course, parts, storage, initial }: { lesson: Lesso
       {lesson.deepDives?.map((d) => (
         <details key={d.titleTh} className="deep-dive">
           <summary>อยากรู้ลึก: {d.titleTh}</summary>
-          <p><RichText text={d.bodyTh} termIds={termIds} /></p>
+          <RichBlock text={d.bodyTh} termIds={termIds} />
           <p className="deep-skip">ไม่รู้เรื่องนี้ก็เรียนต่อได้</p>
         </details>
       ))}
