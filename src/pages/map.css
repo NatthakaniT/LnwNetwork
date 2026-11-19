@@ -282,19 +282,33 @@ a.l:hover { transform: translateX(4px); border-color: var(--glow); }
   font-size: 1.15rem;
 }
 .map--roadmap .part-card.locked h2 { background: color-mix(in srgb, var(--p4) 55%, var(--surface)); }
-/* หัวข้อหลักเต็มแถว แล้วตามด้วยกล่องหัวข้อย่อยที่วางเรียงกันเหมือนกิ่งในผัง */
+/* 3 คอลัมน์แบบผัง: กลุ่มหัวข้อย่อยซ้าย | ชื่อภาคบนเส้นหลัก + หัวข้อหลัก | กลุ่มหัวข้อย่อยขวา */
 .map--roadmap .rm-body {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: start;
-  gap: 12px;
+  gap: 12px 32px;
   position: relative;
-  margin-top: 8px;
   text-align: left;
 }
+.map--roadmap .rm-body--solo { grid-template-columns: minmax(0, 1fr); }
+.map--roadmap .rm-body--solo .rm-side { display: none; }
+.map--roadmap .rm-center { display: flex; flex-direction: column; gap: 6px; text-align: center; }
+.map--roadmap .rm-side { display: flex; flex-direction: column; gap: 12px; padding-top: 48px; }
+/* เส้นประจากกลุ่มหัวข้อย่อยเข้าหาเส้นหลัก */
+.map--roadmap .rm-group { position: relative; }
+.map--roadmap .rm-group::after {
+  content: '';
+  position: absolute;
+  top: 1.2rem;
+  width: 32px;
+  border-top: 2px dotted var(--p2);
+}
+.map--roadmap .rm-left .rm-group::after { left: 100%; }
+.map--roadmap .rm-right .rm-group::after { right: 100%; }
 .map--roadmap .rm-main {
-  grid-column: 1 / -1;
   display: grid;
+  text-align: left;
   grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
   gap: 8px;
   padding: 12px;
@@ -386,6 +400,11 @@ a.l:hover { transform: translateX(4px); border-color: var(--glow); }
 /* ---------- จอแคบ ---------- */
 @media (max-width: 62rem) {
   .map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* ผังแบบ roadmap: จอแคบเรียงเป็นคอลัมน์เดียว ชื่อภาคกับหัวข้อหลักขึ้นก่อน */
+  .map--roadmap .rm-body { grid-template-columns: minmax(0, 1fr); }
+  .map--roadmap .rm-center { order: -1; }
+  .map--roadmap .rm-side { padding-top: 0; }
+  .map--roadmap .rm-group::after { display: none; }
   .hud-stats, .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 40rem) {

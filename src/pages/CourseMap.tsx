@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ccna } from '../content/courses'
 import type { Course, Lesson, Part } from '../content/types'
 import { firstOpenLesson, isUnlocked, loadProgress, percentComplete, progressText, totalLessons } from '../progress/progress'
@@ -35,6 +35,17 @@ export function roadmapGroups(ls: Lesson[]): [string, Lesson[]][] {
   return [...m]
 }
 
+/** แยกหัวข้อหลักไว้ตรงกลาง แล้วแจกกลุ่มหัวข้อย่อยไปซ้ายหรือขวา ฝั่งไหนมีบทน้อยกว่าได้กลุ่มถัดไป (กลุ่มแรกไปขวา) */
+export function roadmapSides(ls: Lesson[]) {
+  const groups = roadmapGroups(ls)
+  const main = groups.find(([g]) => g === '')?.[1] ?? []
+  const left: [string, Lesson[]][] = []
+  const right: [string, Lesson[]][] = []
+  const size = (gs: [string, Lesson[]][]) => gs.reduce((n, [, xs]) => n + xs.length, 0)
+  for (const g of groups) if (g[0]) (size(right) <= size(left) ? right : left).push(g)
+  return { main, left, right }
+}
+
 export function CourseMap({ course = ccna, parts = course.parts, storage, notice, onDismissNotice }: Props) {
   const [progress] = useState(() => loadProgress(storage, course.storageKey))
   const pct = percentComplete(parts, progress)
@@ -65,6 +76,26 @@ export function CourseMap({ course = ccna, parts = course.parts, storage, notice
       return <span key={l.id} className="l building">{label(l)} <small>กำลังทำ</small></span>
     }
     return <span key={l.id} className="l lock">🔒 {label(l)}{time(l)}</span>
+  }
+
+  /** ผังแบบ roadmap: ซ้าย = กลุ่มหัวข้อย่อย, กลาง = ชื่อภาคบนเส้นหลัก + หัวข้อหลัก, ขวา = กลุ่มหัวข้อย่อย */
+  const roadmapBody = (p: Part, head: ReactNode) => {
+    const { main, left, right } = roadmapSides(p.lessons)
+    const side = (gs: [string, Lesson[]][], cls: string) => (
+      <div className={`rm-side ${cls}`}>
+        {gs.map(([g, ls]) => <div className="rm-group" key={g}><h3>{g}</h3><div className="ls">{ls.map(chip)}</div></div>)}
+      </div>
+    )
+    return (
+      <div className={`rm-body${left.length + right.length ? '' : ' rm-body--solo'}`}>
+        {side(left, 'rm-left')}
+        <div className="rm-center">
+          {head}
+          {main.length > 0 && <div className="ls rm-main">{main.map(chip)}</div>}
+        </div>
+        {side(right, 'rm-right')}
+      </div>
+    )
   }
 
   const partStyle = (n: number) => {
@@ -116,8 +147,8 @@ export function CourseMap({ course = ccna, parts = course.parts, storage, notice
           const states = p.lessons.map(stateOf)
           const locked = !states.some((s) => s === 'done' || s === 'now')
           const cleared = states.includes('done') && !states.some((s) => s === 'now' || s === 'lock')
-          return (
-            <section className={`part part-card rise${locked ? ' locked' : ''}`} key={p.part} style={partStyle(p.part)}>
+          const head = (
+            <>
               <div className="part-top">
                 <small className="part-no">Stage {String(p.part).padStart(2, '0')} · ภาค {p.part}</small>
                 {locked && <span className="lock-pill">🔒 ยังไม่ถึง</span>}
@@ -126,15 +157,12 @@ export function CourseMap({ course = ccna, parts = course.parts, storage, notice
               <h2>{p.titleTh}</h2>
               <div className="why">{p.examDomain}</div>
               {readyIn(p) > 0 && <div className="part-time">⏱ {studyTime(p.lessons)}</div>}
-              {course.layout === 'roadmap' ? (
-                <div className="rm-body">
-                  {roadmapGroups(p.lessons).map(([g, ls]) => g
-                    ? <div className="rm-group" key={g}><h3>{g}</h3><div className="ls">{ls.map(chip)}</div></div>
-                    : <div className="ls rm-main" key="">{ls.map(chip)}</div>)}
-                </div>
-              ) : (
-                <div className="ls">{p.lessons.map(chip)}</div>
-              )}
+            </>
+          )
+          return (
+            <section className={`part part-card rise${locked ? ' locked' : ''}`} key={p.part} style={partStyle(p.part)}>
+              {course.layout !== 'roadmap' && head}
+              {course.layout === 'roadmap' ? roadmapBody(p, head) : <div className="ls">{p.lessons.map(chip)}</div>}
             </section>
           )
         })}

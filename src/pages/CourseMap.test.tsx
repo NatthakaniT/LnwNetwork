@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, within, fireEvent } from '@testing-library/react'
-import { CourseMap, roadmapGroups } from './CourseMap'
+import { CourseMap, roadmapGroups, roadmapSides } from './CourseMap'
 import { courseById } from '../content/courses'
 import { fixture, memoryStorage } from './fixture'
 import { course } from '../content'
@@ -166,6 +166,11 @@ describe('CourseMap', () => {
   it('roadmap: หัวข้อหลักกับกลุ่มหัวข้อย่อยแยกกล่อง เรียงตามที่เจอครั้งแรก', () => {
     const ls = [mk('x1', 0, 1), mk('x2', 0, 2, { groupTh: 'ย่อย' }), mk('x3', 0, 3), mk('x4', 0, 4, { groupTh: 'ย่อย' })]
     expect(roadmapGroups(ls).map(([g, xs]) => [g, xs.map((l) => l.id)])).toEqual([['', ['x1', 'x3']], ['ย่อย', ['x2', 'x4']]])
+    // กลุ่มแรกไปขวา กลุ่มต่อไปไปฝั่งที่มีบทน้อยกว่า
+    const sides = roadmapSides([...ls, mk('x5', 0, 5, { groupTh: 'สอง' }), mk('x6', 0, 6, { groupTh: 'สาม' })])
+    expect(sides.main.map((l) => l.id)).toEqual(['x1', 'x3'])
+    expect(sides.right.map(([g]) => g)).toEqual(['ย่อย'])
+    expect(sides.left.map(([g]) => g)).toEqual(['สอง', 'สาม'])
     const security = courseById('security')!
     render(<CourseMap course={security} storage={storage} />)
     expect(screen.getByRole('heading', { level: 3, name: 'การเชื่อมต่อ' })).toBeInTheDocument()
