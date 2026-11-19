@@ -56,10 +56,8 @@ export const lesson: Lesson = {
   analogyTh: 'ครัวร้านอาหาร',
   ciscoModules: [],
   videos: [
-    { youtubeId: 'IG7WhK3-asw', durationSec: 198, titleTh: 'เข้าใจอุปกรณ์คอมพิวเตอร์ง่าย ๆ | CPU RAM SSD Mainboard GPU', channel: 'UP755',
-      noteTh: 'คลิปสั้นภาษาไทย ไล่ทีละชิ้นว่า CPU, RAM, SSD, Mainboard และ GPU ทำหน้าที่อะไร ระหว่างดูให้ลองเทียบแต่ละชิ้นกับคนหรือของในครัว ช่วงท้ายเรื่องเลือกสเปกคอมดูผ่าน ๆ ได้ ไม่ใช่เรื่องหลักของบทนี้' },
-    { youtubeId: 'd86ws7mQYIg', durationSec: 1032, titleTh: 'How does Computer Hardware Work? [3D Animated Teardown]', channel: 'Branch Education',
-      noteTh: 'คลิปเสริมภาษาอังกฤษ แกะเครื่องให้ดูข้างในเป็นภาพสามมิติ เปิดซับไทยหรืออังกฤษดูได้ ไม่ต้องดูจนจบก็เรียนต่อได้' },
+    { youtubeId: '05776AZ_Kkk', durationSec: 436, titleTh: 'สาระภูมิ EP.3 อุปกรณ์คอมพิวเตอร์ มีหน้าที่อะไร', channel: 'Nextstep Reborn',
+      noteTh: 'คนจากร้านประกอบคอม หยิบชิ้นส่วนของจริงขึ้นมาอธิบายทีละชิ้น ระหว่างดูให้ลองเทียบแต่ละชิ้นกับคนหรือของในครัว ถ้าคลิปพูดถึงรุ่นหรือราคา ฟังผ่าน ๆ ได้ ไม่ใช่เรื่องหลักของบทนี้' },
   ],
   terms: ['cpu', 'ram', 'storage', 'motherboard', 'psu', 'gpu'],
   deepDives: [
