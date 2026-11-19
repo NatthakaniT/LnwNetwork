@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Part } from '../src/content/types'
+import { plainText } from '../src/glossary/plainText'
 
 export interface NarrationItem { lessonId: string; sceneId: string; text: string }
 
@@ -13,7 +14,7 @@ export function collectNarration(parts: Part[]): NarrationItem[] {
     for (const lesson of part.lessons) {
       if (lesson.status !== 'ready' || !lesson.scenes) continue
       for (const scene of lesson.scenes.scenes) {
-        const text = scene.narrationTh.trim()
+        const text = plainText(scene.narrationTh) // ตัด ** - > และ emoji ออกก่อนส่งไปอ่านออกเสียง
         const key = `${lesson.id}/${scene.id}`
         if (!text || seen.has(key)) continue
         seen.add(key)

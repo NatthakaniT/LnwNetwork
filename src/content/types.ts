@@ -32,7 +32,8 @@ export type SceneAction =
   | { type: 'setRows'; actor: string; rows: [string, string][] }
 // v2: chipTh = ชื่อฉากสั้น ๆ บนปุ่มเลือกฉาก, lifeTh/lifeIcon = แถบ "ในชีวิตจริง", setup = ของที่ฉากนี้ใช้ (เวทีเริ่มใหม่ทุกฉาก)
 export interface Scene { id: string; narrationTh: string; actions: SceneAction[]; chipTh?: string; lifeTh?: string; lifeIcon?: string; setup?: SceneAction[] }
-export interface SceneSet { stage: { width: number; height: number }; actors: Actor[]; scenes: Scene[]; style?: 'v2' }
+// legend: false = ไม่โชว์คำอธิบายสีการส่ง (broadcast / unicast / ส่งของจริง) ใช้กับบทที่ไม่ได้ส่งของในเครือข่าย
+export interface SceneSet { stage: { width: number; height: number }; actors: Actor[]; scenes: Scene[]; style?: 'v2'; legend?: false }
 
 export interface QuizChoice { id: string; text: string; textTh?: string }
 export interface QuizQuestion {

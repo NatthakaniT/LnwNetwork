@@ -4,6 +4,7 @@ import { courseById } from '../../courses'
 import { securityParts } from '../parts'
 import { securityGlossary } from '../glossary'
 import { lesson } from './s0-l1'
+import { plainText } from '../../../glossary/plainText'
 
 const security = courseById('security')!
 
@@ -21,13 +22,15 @@ describe('lesson s0-l1', () => {
     expect(new Set(securityGlossary.map((g) => g.en.toLowerCase())).size).toBe(securityGlossary.length)
   })
 
-  it('บทพูด: 6-10 ฉาก ไม่เกิน 170 ตัวอักษร ไม่มีตัวเลขและวงเล็บ (อ่านออกเสียงได้)', () => {
+  it('บทพูด: 6-10 ฉาก ข้อความที่อ่านออกเสียงไม่เกิน 170 ตัวอักษร ไม่มีตัวเลข วงเล็บ และ emoji', () => {
     const scenes = lesson.scenes!.scenes
     expect(scenes.length).toBeGreaterThanOrEqual(6)
     expect(scenes.length).toBeLessThanOrEqual(10)
     for (const s of scenes) {
-      expect([...s.narrationTh].length, s.id).toBeLessThanOrEqual(170)
-      expect(s.narrationTh, s.id).not.toMatch(/[0-9()]/)
+      const spoken = plainText(s.narrationTh)
+      expect([...spoken].length, s.id).toBeLessThanOrEqual(170)
+      expect(spoken, s.id).not.toMatch(/[*>=]|\p{Extended_Pictographic}/u)
+      expect(spoken, s.id).not.toMatch(/[0-9()]/)
     }
   })
 })

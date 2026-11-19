@@ -288,6 +288,12 @@ describe('ScenePlayer v2', () => {
     expect(onFinished).toHaveBeenCalledTimes(1)
   })
 
+  it('legend: false ซ่อนคำอธิบายสีการส่ง แม้ฉากจะมีของที่มีสี', () => {
+    const { container } = render(<ScenePlayer lessonId="l1" set={{ ...v2, legend: false }} onFinished={() => {}} />)
+    expect(container.querySelector('.sp-life')).not.toBeNull()
+    expect(container.querySelector('.sp-legend')).toBeNull()
+  })
+
   it('SceneSet แบบเดิมไม่มีแถบชีวิตจริงและปุ่มฉาก', () => {
     const { container } = render(<ScenePlayer lessonId="l1" set={set} onFinished={() => {}} />)
     expect(container.querySelector('.sp-life')).toBeNull()

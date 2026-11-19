@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Scene, SceneSet, Tone } from '../content/types'
-import { RichText } from '../glossary/RichText'
+import { RichBlock } from '../glossary/RichBlock'
+import { plainText } from '../glossary/plainText'
 import { ActorView, Bubble, Trail, type StageActor } from './actors'
 import { HALF } from './layout'
 import './ScenePlayer.css'
@@ -109,7 +110,7 @@ export function ScenePlayer({ lessonId, set, onFinished, termIds = [] }: Props) 
   const startFallback = useCallback(() => {
     if (fallbackStarted.current) return
     fallbackStarted.current = true
-    const text = set.scenes[indexRef.current].narrationTh
+    const text = plainText(set.scenes[indexRef.current].narrationTh)
     timers.current.push(window.setTimeout(sceneDone, fallbackDurationMs(text, rateRef.current)))
   }, [sceneDone, set.scenes])
 
@@ -225,7 +226,7 @@ export function ScenePlayer({ lessonId, set, onFinished, termIds = [] }: Props) 
     />
   )
   const tones = new Set<Tone>()
-  if (v2) {
+  if (v2 && set.legend !== false) {
     for (const a of set.actors) if (a.kind === 'card') tones.add(a.tone ?? 'deliver')
     for (const sc of set.scenes) {
       for (const act of [...(sc.setup ?? []), ...sc.actions]) if (act.type === 'trail' || act.type === 'ripple') tones.add(act.tone)
@@ -255,7 +256,7 @@ export function ScenePlayer({ lessonId, set, onFinished, termIds = [] }: Props) 
           <span className="sp-life-icon" aria-hidden="true">{scene.lifeIcon ?? '🏘️'}</span>
           <div>
             <div className="sp-life-tag">ในชีวิตจริง</div>
-            <p>{scene.lifeTh}</p>
+            <RichBlock text={scene.lifeTh ?? ''} termIds={termIds} />
           </div>
         </div>
       )}
@@ -283,12 +284,12 @@ export function ScenePlayer({ lessonId, set, onFinished, termIds = [] }: Props) 
         </div>
       )}
 
-      <p
+      <div
         aria-live="polite"
         className="sp-caption"
       >
-        <RichText text={scene.narrationTh} termIds={termIds} />
-      </p>
+        <RichBlock text={scene.narrationTh} termIds={termIds} />
+      </div>
 
       <audio
         ref={audioRef}
