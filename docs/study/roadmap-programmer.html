@@ -1,0 +1,249 @@
+<title>Roadmap Programmer สายเว็บ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700;800&family=Noto+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+/* Layout: one study column — progress bar on top, then one block per phase (ภาค) tinted with LnwNetwork's part colors. Dark-only, same look as the app. */
+:root {
+  --bg: #0e0f13; --surface: #181a21; --stage: #13151b; --border: #2a2d38;
+  --text: #f1f1ee; --muted: #a3a6b0; --link: #8fb0ff; --warn: #ffd23f;
+  --p0: #c8f169; --p1: #ff7ad9; --p2: #4c7dff; --p3: #ff5a1f; --p4: #ffd23f; --p5: #4cd4ff;
+  --font-head: 'Kanit', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-body: 'Noto Sans Thai', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'Noto Sans Thai', monospace;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.65; }
+.wrap { max-width: 46rem; margin: 0 auto; padding-block: 2rem 4rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 1.5rem; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.3rem); font-weight: 800; }
+h1 span { color: var(--p0); }
+.lede { color: var(--muted); margin: 0.4rem 0 0; max-width: 62ch; }
+a { color: var(--link); }
+a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--p0); outline-offset: 2px; }
+
+.progress { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 0.6rem; display: grid; gap: 0.4rem; border-bottom: 1px solid var(--border); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.progress-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.progress-row strong { color: var(--p0); font-size: 1.1rem; }
+.bar { height: 8px; border-radius: 99px; background: var(--surface); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--p0); transition: width .3s; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+
+.phase { --c: var(--p0); border: 1px solid var(--border); border-top: 4px solid var(--c); border-radius: 14px; background: var(--surface); padding: 1rem 1rem 1.1rem; display: grid; gap: 0.8rem; min-width: 0; }
+.phase-head { display: flex; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; align-items: baseline; }
+.phase h2 { font-size: 1.3rem; font-weight: 700; }
+.phase h2 small { font-family: var(--font-mono); font-size: 0.8rem; color: var(--c); letter-spacing: 0.06em; display: block; }
+.phase-meta { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.phase-note { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.badge { display: inline-block; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; color: var(--bg); background: var(--c); border-radius: 6px; padding: 0 0.4rem; margin-left: 0.3rem; vertical-align: 2px; }
+
+ul.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.item { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.7rem; padding: 0.6rem 0.7rem; border-radius: 10px; background: var(--stage); border: 1px solid transparent; }
+.item:has(input:checked) { border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+.item input { width: 1.2rem; height: 1.2rem; margin: 0.25rem 0 0; accent-color: var(--c); cursor: pointer; }
+.item label { cursor: pointer; font-weight: 600; }
+.item:has(input:checked) label { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--c); }
+.item label .hrs { font-family: var(--font-mono); font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+.item .sub { grid-column: 2; font-size: 0.9rem; color: var(--muted); margin: 0; min-width: 0; }
+.clips { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.2rem; }
+.clip { display: inline-flex; gap: 0.4rem; align-items: baseline; font-size: 0.85rem; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.2rem 0.55rem; }
+.clip:hover { border-color: var(--c); }
+.clip b { color: #ff4e45; font-size: 0.7rem; }
+.clip em { font-style: normal; font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+.done-when { grid-column: 2; font-size: 0.88rem; margin: 0.15rem 0 0; padding-left: 0.6rem; border-left: 2px solid var(--c); }
+.done-when::before { content: "ทำได้เมื่อ: "; color: var(--c); font-weight: 700; }
+
+.note { margin: 0; padding: 0.7rem 0.9rem; border-radius: 10px; border: 1px dashed var(--warn); color: var(--text); font-size: 0.9rem; }
+.note strong { color: var(--warn); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-family: var(--font-head); font-weight: 500; color: var(--muted); }
+.reset { justify-self: start; font: inherit; font-size: 0.85rem; color: var(--muted); background: none; border: 1px solid var(--border); border-radius: 8px; padding: 0.3rem 0.7rem; cursor: pointer; }
+.reset:hover { color: var(--text); }
+footer { color: var(--muted); font-size: 0.85rem; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Roadmap <span>Programmer</span> สายเว็บ</h1>
+    <p class="lede">เตรียมฝึกงาน Programmer ฝ่าย Digitalization เรียนสัปดาห์ละ 10 ชม. ใช้ JavaScript กับ SQL เป็นแกน ภาค 0 ให้จบก่อนเริ่มงานเดือน ธ.ค. ภาคที่เหลือเรียนต่อระหว่างฝึกงาน</p>
+  </header>
+
+  <div class="progress" aria-live="polite">
+    <div class="progress-row"><span>เสร็จแล้ว <strong id="pct">0%</strong></span><span id="count">0 / 0 ข้อ</span></div>
+    <div class="bar" role="progressbar" aria-label="ความคืบหน้า" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
+  </div>
+
+  <p class="note"><strong>⚠️ Auto-dubbed:</strong> คลิปบางตอนของ mikelopster YouTube ทำเสียงพากย์อังกฤษด้วย AI ให้ ถ้าได้ยินเสียงอังกฤษ กด ⚙️ → Audio track → เลือกเสียงต้นฉบับภาษาไทย</p>
+
+  <div id="phases"></div>
+
+  <section class="phase" style="--c: var(--p5)">
+    <h2><small>ช่องที่ใช้</small>ช่อง YouTube ไทยในแผนนี้</h2>
+    <p class="phase-note">คัดจากช่องที่คนจริงสอนมาหลายปี ไม่ใช้ช่องเล็กที่ตรวจไม่ได้ว่าทำด้วย AI หรือไม่</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ช่อง</th><th>สไตล์</th><th>ใช้ตอนไหน</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://www.youtube.com/@mikelopster">mikelopster</a></td><td>สอนยาว อธิบายเหตุผล ทำให้ดูทีละขั้น</td><td>คลิปหลักทุกภาค</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=0hfeNPM7piw">KongRuksiam</a></td><td>คอร์สเต็ม 4–8 ชม. ช้า ละเอียดทุกคำสั่ง</td><td>ทวนเรื่องไหนให้แน่น</td></tr>
+        <tr><td><a href="https://www.youtube.com/watch?v=e-FXVKvYDak&list=PLoTScYm9O0GEi5TcWdFY-X2XqXcEdvQiO">prasertcbs</a></td><td>อาจารย์สอนแบบในห้อง ตอนสั้น ทีละเรื่อง</td><td>SQL และ SQL Server</td></tr>
+        <tr><td><a href="https://www.youtube.com/@9arm.">9arm</a></td><td>เล่าเรื่องเทคให้เห็นภาพ ไม่ได้สอนโค้ด</td><td>ดูตอนพัก</td></tr>
+        <tr><td><a href="https://www.youtube.com/@9huatraining132">9hua Training</a></td><td>อัดจากคลาสสด สายเครือข่าย</td><td>ทวน network</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <button class="reset" id="reset" type="button">ล้างเครื่องหมายทั้งหมด</button>
+  <footer>ติ๊กเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น เปิดจากเครื่องอื่นจะเริ่มใหม่ · ต้นฉบับอยู่ที่ docs/study/roadmap-programmer.md</footer>
+</div>
+
+<script>
+const yt = (id, list) => 'https://www.youtube.com/watch?v=' + id + (list ? '&list=' + list : '');
+const PHASES = [
+  { id: 'p0', c: 'p0', tag: 'ภาค 0 · ก่อนเริ่มงาน', title: 'ปูพื้นทั้ง 4 เรื่อง', hrs: '~10 ชม. · 1 สัปดาห์', first: true,
+    note: 'คลิปหลักคือซีรีส์ Web development 101 ของ mikelopster (12 ตอน) ใช้ JS + Node + MySQL ตรงกับแผนนี้ทั้งชุด',
+    items: [
+      { id: 'web', t: 'เว็บทำงานยังไง', h: '2 ชม.', sub: 'browser, server, URL, DNS, HTTP request/response',
+        clips: [['EP.1 แนะนำโลกของการพัฒนาเว็บ', yt('LSzYxSiZxNs'), '17 นาที'], ['HTTP Request — BorntoDev', yt('xbGMS3LSr88'), '3 นาที']],
+        done: 'อธิบายได้ว่าพิมพ์ URL แล้วเกิดอะไรขึ้นจนหน้าเว็บขึ้น (ต่อจาก DNS กับ IP ในคอร์ส CCNA)' },
+      { id: 'htmlcss', t: 'HTML + CSS เบื้องต้น', h: '3 ชม.', sub: 'tag หลัก, ฟอร์ม, class, สี, ระยะห่าง',
+        clips: [['EP.2 First step with HTML', yt('bPsj3DP98Uc'), '31 นาที'], ['EP.3 พื้นฐาน CSS', yt('KCYxFXIAn_4'), '1:32 ชม.']],
+        done: 'ทำหน้าเว็บ 1 หน้าที่มีหัวข้อ ตาราง และฟอร์มกรอกชื่อได้' },
+      { id: 'js', t: 'JavaScript เบื้องต้น', h: '3 ชม.', sub: 'ตัวแปร, if, loop, function, array, object',
+        clips: [['EP.5 พื้นฐาน JavaScript', yt('XQdyV_x4UKA'), '1:18 ชม.'], ['EP.6 DOM และ Event', yt('XjK3cRbjblw'), '1:17 ชม.']],
+        done: 'กดปุ่มในหน้าเว็บแล้วข้อความในหน้าเปลี่ยนได้' },
+      { id: 'sql0', t: 'SQL เบื้องต้น', h: '1 ชม.', sub: 'ตาราง แถว คอลัมน์, SELECT … WHERE … ORDER BY',
+        clips: [['EP.8 พื้นฐาน MySQL และ SQL', yt('ofWRV8dpVqo'), '23 นาที']],
+        done: 'ดึงข้อมูลจากตารางตัวอย่างตามเงื่อนไขที่กำหนดได้' },
+      { id: 'git', t: 'Git', h: '1 ชม.', sub: 'ทวนคอร์ส Git & GitHub ในแอป LnwNetwork: clone, commit, push, pull, branch',
+        done: 'clone repo มาแก้ไฟล์แล้ว push ขึ้นไปได้' },
+    ] },
+  { id: 'p1', c: 'p1', tag: 'ภาค 1', title: 'Frontend', hrs: '~20 ชม. · 2 สัปดาห์',
+    clips: [['EP.4 CSS กับ Responsive', yt('4f5Nd0AtLp0'), '1:07 ชม.'], ['JavaScript 8 ชม. — KongRuksiam', yt('AbjY-ajKgSI', 'PLltVQYLz1BMDsB7SrMh8x6uDTfl7LdNlP'), 'ทวนละเอียด']],
+    done: 'ทำหน้า "รายการแจ้งซ่อม" ที่ดึงข้อมูลจาก API ตัวอย่างมาแสดงเป็นตาราง และมีช่องค้นหาได้',
+    items: [
+      { id: 'form', t: 'HTML ฟอร์มให้ครบ', sub: 'input แบบต่าง ๆ, select, checkbox, submit, label' },
+      { id: 'layout', t: 'CSS จัดหน้า', sub: 'box model, Flexbox, Grid, หน้าจอมือถือ (responsive)' },
+      { id: 'dom', t: 'JavaScript กับหน้าเว็บ (DOM)', sub: 'หา element, เปลี่ยนข้อความ, รับ event คลิกหรือพิมพ์' },
+      { id: 'fetch', t: 'JSON และ fetch', sub: 'ขอข้อมูลจาก API มาแสดงเป็นตาราง' },
+      { id: 'devtools', t: 'เปิด DevTools เป็น', sub: 'ดู Console, Network, หาว่า error มาจากไหน' },
+      { id: 'fw', t: '(ถ้ามีเวลา) รู้จัก framework', sub: 'React, Vue, Angular ต่างจาก JS ธรรมดายังไง ยังไม่ต้องเขียนเป็น' },
+    ] },
+  { id: 'p2', c: 'p2', tag: 'ภาค 2', title: 'Backend', hrs: '~20 ชม. · 2 สัปดาห์',
+    clips: [['EP.7 แนะนำ Node.js', yt('sn1UUN4ADFE'), '13 นาที'], ['EP.9 REST API ด้วย Express', yt('C5kv44Srv7w'), '54 นาที'], ['EP.11 เชื่อมหน้าเว็บกับ API', yt('A_fo3sRr_Go'), '55 นาที']],
+    done: 'มี API เพิ่ม ดู แก้ ลบ "รายการแจ้งซ่อม" ได้ ลองยิงด้วย Postman หรือ curl แล้วได้ผลถูก',
+    items: [
+      { id: 'why-be', t: 'Backend มีไว้ทำอะไร', sub: 'ทำไมไม่ให้หน้าเว็บคุยกับ database เอง' },
+      { id: 'express', t: 'Node.js + Express', sub: 'รัน server, สร้าง route, รับและตอบ JSON' },
+      { id: 'rest', t: 'REST API', sub: 'GET, POST, PUT, DELETE และ status code 200, 201, 400, 401, 404, 500' },
+      { id: 'valid', t: 'ตรวจข้อมูลที่ส่งเข้ามา (validation)', sub: 'ห้ามเชื่อข้อมูลจากหน้าเว็บ' },
+      { id: 'auth', t: 'Login เบื้องต้น', sub: 'authentication กับ authorization, session กับ token, ทำไมต้อง hash รหัสผ่าน (เชื่อมกับคอร์ส Cyber)' },
+      { id: 'env', t: 'ค่า config และ secret', sub: 'ไฟล์ .env, ทำไมห้าม commit รหัสผ่านขึ้น Git' },
+      { id: 'log', t: 'Log และ error', sub: 'อ่าน error ยังไง, log อะไรบ้าง' },
+    ] },
+  { id: 'p3', c: 'p4', tag: 'ภาค 3', title: 'Database', hrs: '~20 ชม. · 2 สัปดาห์',
+    clips: [['EP.10 REST API กับ MySQL', yt('Gjwnucvv3iY'), '42 นาที'], ['SQL 6 ชม. — KongRuksiam', yt('sgQiJ-8Ra8c'), 'ทวนละเอียด'], ['SQL Server — prasertcbs', yt('kh3MfhTiyQk', 'PLoTScYm9O0GH8gYuxpp-jqu5Blc7KbQVn'), '86 ตอน']],
+    done: 'API จากภาค 2 เก็บข้อมูลลง database จริง และเขียน SQL สรุปยอดแจ้งซ่อมแยกตามแผนกได้',
+    items: [
+      { id: 'design', t: 'ออกแบบตาราง', sub: 'Primary Key, Foreign Key, ความสัมพันธ์แบบ 1 ต่อหลาย' },
+      { id: 'sqlfull', t: 'SQL ครบชุด', sub: 'INSERT, UPDATE, DELETE, JOIN, GROUP BY, COUNT/SUM/AVG' },
+      { id: 'report', t: 'SQL ทำรายงาน', sub: 'ยอดรวมรายวัน/รายเดือน, 10 อันดับแรก (เด็กฝึกงานมักได้งานแบบนี้)' },
+      { id: 'param', t: 'ต่อ database จาก backend', sub: 'ใช้ parameterized query เสมอ กัน SQL Injection' },
+      { id: 'index', t: 'Index และ Transaction', sub: 'ทำไม query ช้า และทำยังไงให้ข้อมูลไม่หายครึ่งทาง' },
+      { id: 'brands', t: 'รู้จักหลายยี่ห้อ', sub: 'MySQL, PostgreSQL, SQL Server, Oracle (SQL พื้นฐานเขียนเกือบเหมือนกัน)' },
+    ] },
+  { id: 'p4', c: 'p3', tag: 'ภาค 4', title: 'โปรเจกต์รวม: ระบบแจ้งซ่อมเครื่องจักร', hrs: '~20 ชม. · 2 สัปดาห์',
+    note: 'แบบที่ฝ่าย Digitalization มักทำให้หน่วยงานในบริษัท',
+    done: 'คนอื่น clone ไปแล้วรันตาม README ได้ และใช้งานได้ครบทุกข้อ',
+    items: [
+      { id: 'flow', t: 'ฟอร์มแจ้งซ่อม → API → ตาราง' },
+      { id: 'list', t: 'หน้ารายการ: ค้นหา กรอง เปลี่ยนสถานะ', sub: 'รอซ่อม → กำลังซ่อม → เสร็จ' },
+      { id: 'roles', t: 'Login แยกสิทธิ์ ผู้แจ้งกับช่าง' },
+      { id: 'dash', t: 'หน้า dashboard', sub: 'จำนวนงานแยกตามสถานะและแผนก' },
+      { id: 'readme', t: 'เก็บโค้ดบน GitHub มี README บอกวิธีรัน' },
+    ] },
+  { id: 'p5', c: 'p5', tag: 'ภาค 5 · ระหว่างฝึกงาน', title: 'ปรับตามทีมจริง', hrs: 'สัปดาห์แรกของการฝึกงาน',
+    items: [
+      { id: 'ask', t: 'ถามพี่เลี้ยง', sub: 'ทีมใช้ภาษาอะไร, framework อะไร, database อะไร, เก็บโค้ดที่ไหน' },
+      { id: 'setup', t: 'รันโปรเจกต์ของทีมบนเครื่องตัวเองได้' },
+      { id: 'read', t: 'อ่านโค้ดระบบที่มีอยู่ 1 ระบบ', sub: 'ไล่ตั้งแต่หน้าจอ → API → ตาราง' },
+      { id: 'first', t: 'ของานเล็ก ๆ งานแรก', sub: 'แก้ข้อความ เพิ่มคอลัมน์ หรือแก้บั๊กง่าย ๆ' },
+    ],
+    map: [['Frontend', 'HTML, CSS, JS', 'React / Vue / Angular หรือ Razor, Blade'], ['Backend', 'Node.js + Express', 'C# + ASP.NET, PHP + Laravel, Python + Django/FastAPI, Java + Spring'], ['Database', 'SQL ทั่วไป', 'SQL Server, Oracle, MySQL, PostgreSQL'], ['Low-code', '—', 'Power Apps, Power Automate, Power BI']] },
+];
+
+const KEY = 'roadmap-programmer-v1';
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const clipRow = (clips) => {
+  const row = el('div', 'clips');
+  for (const [name, href, len] of clips) {
+    const a = el('a', 'clip'); a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    a.append(el('b', null, '▶'), el('span', null, name), el('em', null, len)); row.append(a);
+  }
+  return row;
+};
+
+const root = document.getElementById('phases');
+root.style.display = 'grid'; root.style.gap = '1.5rem';
+for (const p of PHASES) {
+  const s = el('section', 'phase'); s.style.setProperty('--c', 'var(--' + p.c + ')');
+  const head = el('div', 'phase-head');
+  const h = el('h2'); h.append(el('small', null, p.tag), p.title);
+  if (p.first) h.append(el('span', 'badge', 'เริ่มตรงนี้'));
+  const meta = el('span', 'phase-meta'); meta.dataset.phase = p.id;
+  head.append(h, meta); s.append(head);
+  if (p.note) s.append(el('p', 'phase-note', p.note));
+  const ul = el('ul', 'items');
+  for (const it of p.items) {
+    const id = p.id + '-' + it.id;
+    const li = el('li', 'item');
+    const cb = el('input'); cb.type = 'checkbox'; cb.id = id; cb.checked = !!done[id]; cb.dataset.phase = p.id;
+    cb.addEventListener('change', () => { if (cb.checked) done[id] = 1; else delete done[id]; save(); update(); });
+    const lb = el('label', null, it.t + ' '); lb.htmlFor = id;
+    if (it.h) lb.append(el('span', 'hrs', it.h));
+    li.append(cb, lb);
+    if (it.sub) li.append(el('p', 'sub', it.sub));
+    if (it.clips) li.append(clipRow(it.clips));
+    if (it.done) li.append(el('p', 'done-when', it.done));
+    ul.append(li);
+  }
+  s.append(ul);
+  if (p.clips) { const c = clipRow(p.clips); c.style.gridColumn = 'auto'; s.append(c); }
+  if (p.done) { const d = el('p', 'done-when', p.done); d.style.gridColumn = 'auto'; s.append(d); }
+  if (p.map) {
+    s.append(el('p', 'phase-note', 'รู้แล้วว่าทีมใช้อะไร ให้ย้ายความรู้จากภาค 1–4 ไปตามตารางนี้ หลักการเหมือนเดิมทุกภาษา: route รับ request → ตรวจข้อมูล → query database → ตอบกลับ'));
+    const w = el('div', 'table-wrap'); const t = el('table');
+    t.innerHTML = '<thead><tr><th>ส่วน</th><th>ที่เรียนในแผนนี้</th><th>ถ้าทีมใช้แบบนี้ ให้เรียนต่อ</th></tr></thead>';
+    const tb = el('tbody');
+    for (const r of p.map) { const tr = el('tr'); for (const c of r) tr.append(el('td', null, c)); tb.append(tr); }
+    t.append(tb); w.append(t); s.append(w);
+  }
+  root.append(s);
+}
+
+function update() {
+  const all = [...document.querySelectorAll('.item input')];
+  const n = all.filter(c => c.checked).length;
+  const pct = all.length ? Math.round(n / all.length * 100) : 0;
+  document.getElementById('pct').textContent = pct + '%';
+  document.getElementById('count').textContent = n + ' / ' + all.length + ' ข้อ';
+  document.getElementById('barFill').style.width = pct + '%';
+  document.getElementById('bar').setAttribute('aria-valuenow', pct);
+  for (const m of document.querySelectorAll('.phase-meta[data-phase]')) {
+    const cbs = all.filter(c => c.dataset.phase === m.dataset.phase);
+    const p = PHASES.find(x => x.id === m.dataset.phase);
+    m.textContent = p.hrs + ' · ' + cbs.filter(c => c.checked).length + '/' + cbs.length;
+  }
+}
+document.getElementById('reset').addEventListener('click', (e) => {
+  const b = e.currentTarget;
+  if (b.dataset.armed) { done = {}; save(); document.querySelectorAll('.item input').forEach(c => c.checked = false); update(); b.textContent = 'ล้างเครื่องหมายทั้งหมด'; delete b.dataset.armed; }
+  else { b.dataset.armed = 1; b.textContent = 'กดอีกครั้งเพื่อยืนยันการล้าง'; setTimeout(() => { if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'ล้างเครื่องหมายทั้งหมด'; } }, 4000); }
+});
+update();
+</script>
