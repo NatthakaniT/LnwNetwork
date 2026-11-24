@@ -1,0 +1,235 @@
+<title>แผงสวิตช์ 8 bit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one lesson column; step 1 is a single 8-switch wall panel, step 2 lines up four panels into one IPv4 address. Same tokens as the subnet prototype. */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #17233a; --muted: #5b6679; --line: #d6dce6;
+  --on: #f2b705;           /* lit bulb */
+  --on-glow: rgba(242, 183, 5, 0.45);
+  --off: #c9d0db;
+  --plate: #e8ecf2;        /* switch wall plate */
+  --net: #1f5fbf; --good: #1d7a46; --bad: #b3261e;
+  --f-display: "Mitr", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans Thai", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1522; --surface: #172033; --ink: #e6ebf4; --muted: #9aa6ba; --line: #2b3850;
+    --on: #ffcf3a; --on-glow: rgba(255, 207, 58, 0.35); --off: #3a4760; --plate: #1f2a40;
+    --net: #6ea2f2; --good: #5cc48a; --bad: #f2867f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1522; --surface: #172033; --ink: #e6ebf4; --muted: #9aa6ba; --line: #2b3850;
+  --on: #ffcf3a; --on-glow: rgba(255, 207, 58, 0.35); --off: #3a4760; --plate: #1f2a40;
+  --net: #6ea2f2; --good: #5cc48a; --bad: #f2867f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+}
+main { max-width: 760px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2 { font-family: var(--f-display); font-weight: 600; line-height: 1.3; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.3rem); }
+h2 { font-size: 1.3rem; }
+p { margin: 0; max-width: 65ch; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 0.8rem; letter-spacing: 0.08em; color: var(--muted); }
+header, section { display: grid; gap: 14px; }
+
+.road { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: 0.85rem; }
+.road li { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.road li.done { color: var(--good); border-color: var(--good); }
+.road li.here { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+.road li.locked { opacity: 0.55; }
+.road a { color: inherit; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 16px; min-width: 0; }
+
+/* one 8-switch wall plate */
+.plate { background: var(--plate); border-radius: 12px; padding: 14px 10px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.sw {
+  display: grid; justify-items: center; gap: 6px; background: none; border: 0; padding: 4px 0; cursor: pointer;
+  color: var(--ink); font: inherit; border-radius: 8px; min-width: 0;
+}
+.bulb {
+  width: min(38px, 100%); aspect-ratio: 1; border-radius: 50%; background: var(--off);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+.sw[aria-pressed="true"] .bulb { background: var(--on); box-shadow: 0 0 0 5px var(--on-glow); }
+.toggle { width: min(26px, 80%); aspect-ratio: 2 / 3; border-radius: 6px; background: var(--surface); border: 1.5px solid var(--line); position: relative; }
+.toggle::after { content: ""; position: absolute; left: 18%; right: 18%; height: 38%; bottom: 8%; border-radius: 4px; background: var(--muted); transition: bottom 160ms ease; }
+.sw[aria-pressed="true"] .toggle::after { bottom: 54%; background: var(--ink); }
+.val { font-family: var(--f-mono); font-size: clamp(0.7rem, 2.4vw, 0.95rem); font-weight: 600; }
+.bitv { font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); }
+.sw:focus-visible { outline: 3px solid var(--net); outline-offset: 2px; }
+
+.sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 16px; }
+.sum .big { font-family: var(--f-mono); font-size: 2.6rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.sum .how { font-family: var(--f-mono); color: var(--muted); overflow-wrap: anywhere; }
+
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { font: 600 0.95rem var(--f-body); padding: 8px 16px; border-radius: 10px; cursor: pointer; background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); }
+.btn:hover { border-color: var(--net); }
+.btn:focus-visible { outline: 3px solid var(--net); outline-offset: 2px; }
+.goal { padding: 12px 14px; border-radius: 10px; background: var(--bg); }
+.goal.ok { color: var(--good); font-weight: 600; }
+
+/* four plates = one IP */
+.ip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ip .plate { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; padding: 8px 6px; }
+.ip .bulb { width: min(18px, 100%); }
+.ip .sw { padding: 2px 0; gap: 3px; }
+.ip .toggle, .ip .val { display: none; }
+.octet { display: grid; gap: 6px; min-width: 0; }
+.octet b { text-align: center; font-family: var(--f-mono); font-size: 1.4rem; }
+.ipline { font-family: var(--f-mono); font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 600; text-align: center; letter-spacing: 0.02em; }
+.count { text-align: center; color: var(--muted); }
+@media (max-width: 560px) { .ip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+@media (prefers-reduced-motion: reduce) { .bulb, .toggle::after { transition: none; } }
+</style>
+
+<main>
+  <ol class="road" aria-label="ตำแหน่งใน roadmap">
+    <li class="done">IP address คืออะไร</li>
+    <li class="here" aria-current="step">เลขฐานสอง</li>
+    <li class="locked"><a href="https://claude.ai/artifact/Gkk8kUjfNehvVfnw72ZrKm" target="_blank" rel="noopener">Subnet mask</a></li>
+    <li class="locked">แบ่ง subnet</li>
+    <li class="locked">VLSM</li>
+  </ol>
+
+  <header>
+    <span class="eyebrow">CCNA · บทที่ 2 · ต้นแบบทดลอง</span>
+    <h1>คอมเก็บเลข 192 ด้วยสวิตช์ไฟ 8 ตัว</h1>
+    <p>คอมพิวเตอร์ไม่รู้จักเลข 192 มันรู้จักแค่สวิตช์ <b>เปิด (1)</b> กับ <b>ปิด (0)</b> ถ้าจะจำตัวเลขสักตัว มันจะจองสวิตช์ไว้ 8 ตัวเรียงกัน แต่ละตัวมีป้ายบอกค่า เปิดตัวไหน ก็เอาค่าของตัวนั้นมาบวกกัน</p>
+  </header>
+
+  <section>
+    <h2>ขั้นที่ 1: ลองกดสวิตช์เอง</h2>
+    <div class="panel">
+      <div class="plate" id="plate" aria-label="แผงสวิตช์ 8 ตัว"></div>
+      <div class="sum" aria-live="polite">
+        <span class="big" id="total">0</span>
+        <span class="how" id="how">ยังไม่ได้เปิดสวิตช์ตัวไหน</span>
+      </div>
+      <div class="goal" id="goal" aria-live="polite"></div>
+      <div class="row">
+        <button type="button" class="btn" id="allOn">เปิดทุกตัว</button>
+        <button type="button" class="btn" id="allOff">ปิดทุกตัว</button>
+      </div>
+    </div>
+    <p class="muted">เปิดครบ 8 ตัวได้ 128+64+32+16+8+4+2+1 = 255 ซึ่งเป็นค่าที่มากที่สุด แผงเดียวจึงเก็บเลขได้ตั้งแต่ 0 ถึง 255 เท่านั้น ตัวเลขแต่ละก้อนของ IP ถึงไม่มีทางเกิน 255</p>
+  </section>
+
+  <section>
+    <h2>แทรก: ตัวอักษรก็เก็บด้วยสวิตช์ 8 ตัว</h2>
+    <p>ทุกตัวอักษรมีเลขประจำตัวตามตาราง ASCII เช่น A = 65 คอมเลยเก็บตัวอักษร 1 ตัวด้วยสวิตช์ 8 ตัว (1 byte) ได้พอดี</p>
+    <div class="panel">
+      <label for="word">พิมพ์ภาษาอังกฤษ (ไม่เกิน 8 ตัว)</label>
+      <input id="word" maxlength="8" value="Hi" autocomplete="off" spellcheck="false" style="font: 600 1.4rem var(--f-mono); padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); width: 100%; max-width: 320px;">
+      <div id="letters" style="display:grid; gap:10px;"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>ขั้นที่ 2: เอาแผงสวิตช์ 4 แผงมาเรียงกัน = IP 1 ตัว</h2>
+    <p>IP <span class="mono">192.168.1.10</span> มี 4 ก้อน คอมใช้แผงสวิตช์ 1 แผงต่อ 1 ก้อน</p>
+    <div class="panel">
+      <div class="ip" id="ip"></div>
+      <div class="ipline" id="ipline">192.168.1.10</div>
+      <div class="count">4 แผง × 8 สวิตช์ = <b>32 สวิตช์</b> นี่แหละคือ 32 ช่อง (32 bit) ของ IP</div>
+      <div class="row">
+        <button type="button" class="btn" data-ip="192.168.1.10">192.168.1.10</button>
+        <button type="button" class="btn" data-ip="10.0.0.1">10.0.0.1</button>
+        <button type="button" class="btn" data-ip="255.255.255.0">255.255.255.0</button>
+      </div>
+    </div>
+    <p class="muted">ปุ่มสุดท้าย <span class="mono">255.255.255.0</span> คือ subnet mask ของ /24 ลองนับดูว่ามีสวิตช์เปิดอยู่กี่ตัว คำตอบคือ 24 ตัว เลข /24 มาจากตรงนี้ ซึ่งเป็นเรื่องของบทถัดไป</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const VALUES = [128, 64, 32, 16, 8, 4, 2, 1];
+  const GOALS = [192, 168, 10, 1];
+  const $ = id => document.getElementById(id);
+
+  function makePlate(host, onChange, withLabels = true) {
+    const sws = VALUES.map(v => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "sw"; b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", "สวิตช์ค่า " + v);
+      b.innerHTML = `<span class="bulb"></span><span class="toggle"></span>${withLabels ? `<span class="val">${v}</span>` : ""}<span class="bitv">0</span>`;
+      b.addEventListener("click", () => { set(b, b.getAttribute("aria-pressed") !== "true"); onChange(); });
+      host.append(b); return b;
+    });
+    return sws;
+  }
+  function set(b, on) { b.setAttribute("aria-pressed", String(on)); b.querySelector(".bitv").textContent = on ? "1" : "0"; }
+  const valueOf = sws => sws.reduce((s, b, i) => s + (b.getAttribute("aria-pressed") === "true" ? VALUES[i] : 0), 0);
+  const load = (sws, n) => sws.forEach((b, i) => set(b, (n & VALUES[i]) !== 0));
+
+  // step 1: single plate with goals
+  let goalIdx = 0;
+  const main = makePlate($("plate"), update);
+  function update() {
+    const n = valueOf(main);
+    const on = VALUES.filter((v, i) => main[i].getAttribute("aria-pressed") === "true");
+    $("total").textContent = n;
+    $("how").textContent = on.length ? on.join(" + ") + " = " + n + "  →  " + main.map(b => b.querySelector(".bitv").textContent).join("") : "ยังไม่ได้เปิดสวิตช์ตัวไหน";
+    const g = $("goal"), target = GOALS[goalIdx];
+    if (target === undefined) { g.className = "goal ok"; g.textContent = "ทำครบทุกโจทย์แล้ว คุณเปลี่ยนเลขเป็นสวิตช์เองได้แล้ว"; return; }
+    if (n === target) {
+      g.className = "goal ok"; g.textContent = `ถูกต้อง ${target} = ${on.join(" + ")}`;
+      goalIdx++;
+      setTimeout(() => { load(main, 0); update(); }, 1400);
+    } else {
+      g.className = "goal"; g.innerHTML = `โจทย์ ${goalIdx + 1}/${GOALS.length}: เปิดสวิตช์ให้รวมกันได้ <b class="mono">${target}</b>`;
+    }
+  }
+  $("allOn").addEventListener("click", () => { load(main, 255); update(); });
+  $("allOff").addEventListener("click", () => { load(main, 0); update(); });
+
+  // step 2: four plates
+  const plates = [0, 1, 2, 3].map(o => {
+    const wrap = document.createElement("div"); wrap.className = "octet";
+    const plate = document.createElement("div"); plate.className = "plate";
+    const dec = document.createElement("b");
+    wrap.append(plate, dec); $("ip").append(wrap);
+    const sws = makePlate(plate, refreshIp, false);
+    return { sws, dec };
+  });
+  function refreshIp() {
+    const parts = plates.map(p => { const n = valueOf(p.sws); p.dec.textContent = n; return n; });
+    $("ipline").textContent = parts.join(".");
+  }
+  function loadIp(ip) { ip.split(".").map(Number).forEach((n, o) => load(plates[o].sws, n)); refreshIp(); }
+  document.querySelectorAll("[data-ip]").forEach(b => b.addEventListener("click", () => loadIp(b.dataset.ip)));
+
+  // letters -> ASCII code -> 8 switches
+  function renderWord() {
+    const host = $("letters"); host.textContent = "";
+    [...$("word").value].forEach(ch => {
+      const code = ch.charCodeAt(0);
+      const row = document.createElement("div");
+      row.style.cssText = "display:grid; grid-template-columns: 2.2em 3.2em minmax(0,1fr); align-items:center; gap:10px;";
+      if (code > 127) { row.innerHTML = `<b class="mono">${ch}</b><span class="muted" style="grid-column: span 2">ตัวนี้ไม่อยู่ในตาราง ASCII ลองพิมพ์ภาษาอังกฤษ</span>`; host.append(row); return; }
+      const bits = VALUES.map(v => (code & v) ? 1 : 0);
+      row.innerHTML = `<b class="mono" style="font-size:1.4rem">${ch === " " ? "␣" : ch}</b><span class="mono muted">${code}</span>` +
+        `<span style="display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px; max-width:320px">` +
+        bits.map(b => `<span style="display:grid; justify-items:center; gap:2px"><span class="bulb" style="width:min(22px,100%);${b ? "background:var(--on); box-shadow:0 0 0 3px var(--on-glow)" : ""}"></span><span class="bitv">${b}</span></span>`).join("") + `</span>`;
+      host.append(row);
+    });
+  }
+  $("word").addEventListener("input", renderWord);
+
+  update(); loadIp("192.168.1.10"); renderWord();
+})();
+</script>

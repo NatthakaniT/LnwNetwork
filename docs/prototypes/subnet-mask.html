@@ -1,0 +1,290 @@
+<title>ซอยของ Subnet Mask</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one narrow lesson column, a "you are here" roadmap strip, then the 32-bit strip and the 256-address village as the two hero instruments.
+   Color: network bits use the blue pair and host bits the orange pair of a T568B patch cable. */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #17233a;
+  --muted: #5b6679;
+  --line: #d6dce6;
+  --net: #1f5fbf;          /* blue pair: network part */
+  --net-soft: #d7e4fa;
+  --host: #e07a1f;         /* orange pair: host part */
+  --host-soft: #fbe3cc;
+  --alt: #c25f08;          /* every other street, so streets read apart */
+  --alt-soft: #f6cfa8;
+  --special: #17233a;
+  --good: #1d7a46;
+  --bad: #b3261e;
+  --f-display: "Mitr", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans Thai", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1522; --surface: #172033; --ink: #e6ebf4; --muted: #9aa6ba; --line: #2b3850;
+    --net: #6ea2f2; --net-soft: #1f3458; --host: #f29a4a; --host-soft: #4a2f17;
+    --alt: #ffb877; --alt-soft: #5e3a1a; --special: #e6ebf4; --good: #5cc48a; --bad: #f2867f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1522; --surface: #172033; --ink: #e6ebf4; --muted: #9aa6ba; --line: #2b3850;
+  --net: #6ea2f2; --net-soft: #1f3458; --host: #f29a4a; --host-soft: #4a2f17;
+  --alt: #ffb877; --alt-soft: #5e3a1a; --special: #e6ebf4; --good: #5cc48a; --bad: #f2867f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+}
+main { max-width: 760px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2 { font-family: var(--f-display); font-weight: 600; line-height: 1.3; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+h2 { font-size: 1.3rem; }
+p { margin: 0; max-width: 65ch; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.net { color: var(--net); font-weight: 600; }
+.host { color: var(--host); font-weight: 600; }
+
+/* roadmap strip: real order of the CCNA addressing unit */
+.road { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: 0.85rem; }
+.road li { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.road li.done { color: var(--good); border-color: var(--good); }
+.road li.here { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+.road li.locked { opacity: 0.55; }
+
+header { display: grid; gap: 12px; }
+.eyebrow { font-size: 0.8rem; letter-spacing: 0.08em; color: var(--muted); }
+
+section { display: grid; gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 18px; min-width: 0; }
+
+/* slider */
+.control { display: grid; gap: 8px; }
+.control-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.prefix { font-family: var(--f-mono); font-size: 2.4rem; font-weight: 600; line-height: 1; }
+input[type=range] { width: 100%; accent-color: var(--net); height: 28px; }
+.ticks { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); }
+input:focus-visible, button:focus-visible { outline: 3px solid var(--net); outline-offset: 3px; }
+
+/* 32-bit strip */
+.bits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.octet { display: grid; gap: 4px; min-width: 0; }
+.octet-bits { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; }
+.bit {
+  aspect-ratio: 3 / 4; max-width: 100%; display: grid; place-items: center; border-radius: 4px;
+  font-family: var(--f-mono); font-weight: 600; font-size: clamp(0.7rem, 2.2vw, 0.95rem);
+  background: var(--host-soft); color: var(--host);
+  transition: background-color 280ms ease, color 280ms ease, transform 280ms ease;
+}
+.bit.is-net { background: var(--net); color: var(--surface); }
+.bit.flip { transform: translateY(-4px); }
+.octet-dec { text-align: center; font-family: var(--f-mono); font-size: 0.95rem; color: var(--muted); }
+@media (max-width: 520px) { .bits { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { display: grid; gap: 2px; padding: 12px 14px; border-radius: 10px; background: var(--bg); }
+.stat b { font-family: var(--f-mono); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 0.85rem; color: var(--muted); }
+.formula { font-family: var(--f-mono); font-size: 0.95rem; background: var(--bg); border-radius: 10px; padding: 12px 14px; overflow-x: auto; }
+
+/* village of 256 addresses */
+.village { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; }
+.cell {
+  aspect-ratio: 1; max-width: 100%; border-radius: 3px; background: var(--host-soft); border: 0; padding: 0; cursor: pointer;
+  font-family: var(--f-mono); font-size: clamp(0.5rem, 1.6vw, 0.68rem); font-weight: 600; color: var(--surface);
+  display: grid; place-items: center; transition: background-color 260ms ease, transform 260ms ease;
+}
+.cell.odd { background: var(--alt-soft); }
+.cell.special { background: var(--special); }
+.cell.pop { transform: scale(0.82); }
+.cell.sel { outline: 2px solid var(--net); outline-offset: 1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.info { font-size: 0.95rem; min-height: 1.7em; }
+
+/* check question */
+.choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.choices button {
+  font: 600 1.05rem var(--f-mono); padding: 10px 22px; border-radius: 10px; cursor: pointer;
+  background: var(--surface); color: var(--ink); border: 1.5px solid var(--line);
+}
+.choices button:hover { border-color: var(--net); }
+.choices button.right { border-color: var(--good); color: var(--good); }
+.choices button.wrong { border-color: var(--bad); color: var(--bad); }
+.feedback { padding: 12px 14px; border-radius: 10px; background: var(--bg); }
+
+.analogy { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.analogy div { padding: 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+
+@media (prefers-reduced-motion: reduce) { .bit, .cell { transition: none; } .bit.flip, .cell.pop { transform: none; } }
+</style>
+
+<main>
+  <ol class="road" aria-label="ตำแหน่งใน roadmap">
+    <li class="done">IP address คืออะไร</li>
+    <li class="done">เลขฐานสอง</li>
+    <li class="here" aria-current="step">Subnet mask</li>
+    <li class="locked">แบ่ง subnet</li>
+    <li class="locked">VLSM</li>
+  </ol>
+
+  <header>
+    <span class="eyebrow">CCNA · บทที่ 3 · ต้นแบบทดลอง</span>
+    <h1>ทำไม /24 แจก IP ได้ 254 เครื่อง แต่ /26 ได้แค่ 62</h1>
+    <p>IP address หนึ่งตัวมี <b>32 ช่อง</b> (32 bit) เหมือนที่อยู่บ้านที่มีทั้ง <span class="net">ชื่อซอย</span> และ <span class="host">บ้านเลขที่</span> ตัวเลขหลังเครื่องหมาย / บอกว่า <b>กี่ช่องแรกเป็นชื่อซอย</b> ช่องที่เหลือทั้งหมดเอาไว้ตั้งบ้านเลขที่</p>
+  </header>
+
+  <section class="analogy" aria-label="เทียบกับหมู่บ้าน">
+    <div><b class="net">ช่องสีน้ำเงิน = ชื่อซอย</b><br><span class="muted">ทุกเครื่องในวงเดียวกันต้องมีส่วนนี้เหมือนกันเป๊ะ</span></div>
+    <div><b class="host">ช่องสีส้ม = บ้านเลขที่</b><br><span class="muted">ส่วนนี้แต่ละเครื่องต้องไม่ซ้ำกัน ยิ่งมีช่องมาก ยิ่งตั้งบ้านได้เยอะ</span></div>
+  </section>
+
+  <section>
+    <h2>ลองเลื่อนดู: ให้ซอยกินช่องมากขึ้น</h2>
+    <div class="panel">
+      <div class="control">
+        <div class="control-row">
+          <label for="prefix">ตัวเลขหลัง /</label>
+          <span class="prefix" id="prefixOut">/24</span>
+        </div>
+        <input type="range" id="prefix" min="24" max="30" step="1" value="24" aria-describedby="prefixHelp">
+        <div class="ticks" aria-hidden="true"><span>/24</span><span>/25</span><span>/26</span><span>/27</span><span>/28</span><span>/29</span><span>/30</span></div>
+        <span id="prefixHelp" class="muted">เครือข่ายตัวอย่าง: 192.168.1.0</span>
+      </div>
+
+      <div>
+        <p class="muted" style="margin-bottom:8px">Subnet mask ทั้ง 32 ช่อง (1 = ชื่อซอย, 0 = บ้านเลขที่)</p>
+        <div class="bits" id="bits"></div>
+      </div>
+
+      <div class="readout">
+        <div class="stat"><b class="net" id="netBits">24</b><span>ช่องเป็นชื่อซอย</span></div>
+        <div class="stat"><b class="host" id="hostBits">8</b><span>ช่องเหลือให้บ้านเลขที่</span></div>
+        <div class="stat"><b id="usable">254</b><span>เครื่องที่แจก IP ได้ต่อซอย</span></div>
+        <div class="stat"><b id="subnets">1</b><span>ซอยในพื้นที่ 192.168.1.x</span></div>
+      </div>
+      <div class="formula" id="formula"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>หมู่บ้าน 192.168.1.0 – 192.168.1.255</h2>
+    <p class="muted">256 ช่องข้างล่างคือที่อยู่ทั้งหมดตั้งแต่ .0 ถึง .255 สีส้มอ่อนสลับเข้มคือซอยแต่ละซอย ช่องสีเข้มคือที่อยู่สงวนที่แจกให้เครื่องไม่ได้ แตะช่องไหนก็ได้เพื่อดูรายละเอียด</p>
+    <div class="panel">
+      <div class="village" id="village" role="grid" aria-label="ที่อยู่ 256 ตัวในวง 192.168.1.0"></div>
+      <div class="legend">
+        <span><i style="background:var(--host-soft)"></i>บ้าน (แจก IP ได้)</span>
+        <span><i style="background:var(--alt-soft)"></i>บ้านในซอยถัดไป</span>
+        <span><i style="background:var(--special)"></i>N = ป้ายชื่อซอย, B = ประกาศทั้งซอย</span>
+      </div>
+      <p class="info" id="info" aria-live="polite">แตะช่องในหมู่บ้านเพื่อดูว่าเป็นที่อยู่อะไร</p>
+    </div>
+    <p><b>ทำไมต้องลบ 2?</b> ทุกซอยเสียไป 2 ที่อยู่เสมอ: ที่อยู่แรก (<b>N</b>, network address) เป็นป้ายชื่อซอย และที่อยู่สุดท้าย (<b>B</b>, broadcast) เป็นช่องประกาศที่ส่งถึงทุกบ้านในซอยพร้อมกัน สองตัวนี้เลยแจกให้เครื่องไหนไม่ได้</p>
+  </section>
+
+  <section>
+    <h2>เช็กความเข้าใจ</h2>
+    <div class="panel">
+      <p>ถ้าใช้ <b class="mono">/27</b> หนึ่งซอยแจก IP ให้เครื่องได้กี่เครื่อง</p>
+      <div class="choices" id="choices">
+        <button type="button" id="c32" data-v="32">32</button>
+        <button type="button" id="c30" data-v="30">30</button>
+        <button type="button" id="c62" data-v="62">62</button>
+        <button type="button" id="c27" data-v="27">27</button>
+      </div>
+      <div class="feedback" id="feedback" hidden aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const slider = $("prefix"), bitsEl = $("bits"), villageEl = $("village");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let prev = 24, selected = null;
+
+  // build 32 bit cells in 4 octets
+  const bitCells = [];
+  for (let o = 0; o < 4; o++) {
+    const oct = document.createElement("div"); oct.className = "octet";
+    const row = document.createElement("div"); row.className = "octet-bits";
+    for (let b = 0; b < 8; b++) { const c = document.createElement("div"); c.className = "bit"; row.append(c); bitCells.push(c); }
+    const dec = document.createElement("div"); dec.className = "octet-dec"; dec.id = "dec" + o;
+    oct.append(row, dec); bitsEl.append(oct);
+  }
+  // build 256 addresses
+  const cells = [];
+  for (let i = 0; i < 256; i++) {
+    const c = document.createElement("button"); c.type = "button"; c.className = "cell"; c.dataset.i = i;
+    c.setAttribute("aria-label", "192.168.1." + i);
+    c.addEventListener("click", () => select(i));
+    villageEl.append(c); cells.push(c);
+  }
+
+  function maskOctets(p) {
+    return [0, 1, 2, 3].map(o => { const n = Math.max(0, Math.min(8, p - o * 8)); return 256 - 2 ** (8 - n); });
+  }
+
+  function render(p) {
+    const h = 32 - p, size = 2 ** h, usable = size - 2, subnets = 256 / size;
+    $("prefixOut").textContent = "/" + p;
+    bitCells.forEach((c, i) => {
+      const isNet = i < p, was = i < prev;
+      c.textContent = isNet ? "1" : "0";
+      c.classList.toggle("is-net", isNet);
+      if (isNet !== was && !reduce) { c.classList.add("flip"); setTimeout(() => c.classList.remove("flip"), 300); }
+    });
+    maskOctets(p).forEach((v, o) => $("dec" + o).textContent = v);
+    $("netBits").textContent = p; $("hostBits").textContent = h;
+    $("usable").textContent = usable; $("subnets").textContent = subnets;
+    $("formula").innerHTML =
+      `mask = ${maskOctets(p).join(".")}<br>บ้านเลขที่มี ${h} ช่อง → 2<sup>${h}</sup> = ${size} ที่อยู่ต่อซอย → ลบ N กับ B → <b>${usable} เครื่อง</b>`;
+    cells.forEach((c, i) => {
+      const k = Math.floor(i / size), pos = i % size;
+      const isN = pos === 0, isB = pos === size - 1;
+      c.className = "cell" + (k % 2 ? " odd" : "") + (isN || isB ? " special" : "") + (i === selected ? " sel" : "");
+      c.textContent = isN ? "N" : isB ? "B" : "";
+      if (!reduce && p !== prev) { c.classList.add("pop"); setTimeout(() => c.classList.remove("pop"), 120 + (i % 16) * 12); }
+    });
+    prev = p;
+    if (selected !== null) describe(selected);
+  }
+
+  function describe(i) {
+    const p = +slider.value, size = 2 ** (32 - p), k = Math.floor(i / size), pos = i % size, start = k * size;
+    const kind = pos === 0 ? "ป้ายชื่อซอย (network address) แจกให้เครื่องไม่ได้"
+      : pos === size - 1 ? "ช่องประกาศทั้งซอย (broadcast) แจกให้เครื่องไม่ได้"
+      : `บ้านหลังที่ ${pos} ของซอยนี้ แจกให้เครื่องได้`;
+    $("info").innerHTML = `<span class="mono">192.168.1.${i}</span> อยู่ซอยที่ ${k + 1} (<span class="mono">192.168.1.${start}/${p}</span>) เป็น${kind}`;
+  }
+  function select(i) { selected = i; cells.forEach((c, j) => c.classList.toggle("sel", j === i)); describe(i); }
+
+  slider.addEventListener("input", () => render(+slider.value));
+
+  // check question
+  const fb = $("feedback");
+  document.querySelectorAll("#choices button").forEach(btn => btn.addEventListener("click", () => {
+    const v = +btn.dataset.v, ok = v === 30;
+    document.querySelectorAll("#choices button").forEach(b => b.classList.remove("right", "wrong"));
+    btn.classList.add(ok ? "right" : "wrong");
+    fb.hidden = false;
+    fb.innerHTML = ok
+      ? "ถูกต้อง /27 เหลือช่องบ้านเลขที่ 32 − 27 = 5 ช่อง ได้ 2<sup>5</sup> = 32 ที่อยู่ ลบ N กับ B เหลือ <b>30 เครื่อง</b> ลองเลื่อนแถบด้านบนไป /27 ดูซอยในหมู่บ้านได้เลย"
+      : v === 32 ? "เกือบแล้ว 32 คือจำนวนที่อยู่ทั้งหมดในซอย แต่อย่าลืมว่าทุกซอยต้องเสียที่อยู่ให้ N กับ B ไป 2 ตัว"
+      : v === 62 ? "62 คือคำตอบของ /26 ลองนับใหม่: /27 เหลือช่องบ้านเลขที่กี่ช่อง"
+      : "เลข 27 คือจำนวนช่องที่เป็นชื่อซอย ไม่ใช่จำนวนเครื่อง ลองดูว่าช่องที่เหลือให้บ้านเลขที่มีกี่ช่อง";
+  }));
+
+  render(24);
+})();
+</script>

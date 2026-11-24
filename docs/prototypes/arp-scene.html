@@ -1,0 +1,324 @@
+<title>ARP ตะโกนถามทั้งหมู่บ้าน</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;800&family=Noto+Sans+Thai:wght@400;600;700&display=swap">
+<style>
+/* Layout: lesson column; a "real life" strip above a network stage, both driven by the same step list, with step chips and one caption.
+   Palette follows LnwNetwork's dark theme (part 0 lime accent). Broadcast = amber, unicast reply = sky, real delivery = lime. */
+:root {
+  --bg: #0e0f13; --surface: #181a21; --surface2: #20232c; --border: #2a2d38;
+  --text: #f1f1ee; --muted: #a3a6b0;
+  --part: #c8f169; --part-fg: #0e0f13;
+  --bcast: #ffb547;   /* ถามทุกคน */
+  --reply: #59c7ff;   /* ตอบกลับคนเดียว */
+  --deliver: #c8f169; /* ส่งของจริง */
+  --no: #6b6f7b;
+  --f-display: "Kanit", "Noto Sans Thai", system-ui, sans-serif;
+  --f-body: "Noto Sans Thai", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--f-body); font-size: 18px; line-height: 1.7; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 56px;
+}
+main { max-width: 980px; margin: 0 auto; display: grid; gap: 18px; }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.6rem, 4.5vw, 2.4rem); line-height: 1.25; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.chips button {
+  font: 600 0.9rem var(--f-body); color: var(--muted); background: var(--surface); border: 1.5px solid var(--border);
+  padding: 6px 14px; border-radius: 999px; cursor: pointer;
+}
+.chips button.done { color: var(--text); border-color: var(--muted); }
+.chips button.on { background: var(--part); color: var(--part-fg); border-color: var(--part); }
+.chips button:focus-visible, .ctrl button:focus-visible { outline: 3px solid var(--part); outline-offset: 2px; }
+
+.life {
+  display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center;
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px;
+}
+.life .tag { font: 700 0.8rem var(--f-body); letter-spacing: 0.06em; color: var(--part); }
+.life .icon { font-size: 2rem; line-height: 1; }
+.life p { margin: 0; }
+
+.stage { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--f-body); }
+
+.caption { background: #000; border-radius: 14px; padding: 14px 18px; font-size: 1.15rem; min-height: 4.2em; }
+.caption b { color: var(--part); }
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ctrl button {
+  font: 600 1rem var(--f-body); padding: 9px 18px; border-radius: 12px; cursor: pointer;
+  background: var(--surface); color: var(--text); border: 1.5px solid var(--border);
+}
+.ctrl button.primary { background: var(--part); color: var(--part-fg); border-color: var(--part); }
+.ctrl button:disabled { opacity: 0.4; cursor: default; }
+.ctrl .count { color: var(--muted); font-size: 0.95rem; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.9rem; color: var(--muted); }
+.legend i { display: inline-block; width: 22px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+
+.notes { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; display: grid; gap: 8px; }
+.notes h2 { font-family: var(--f-display); font-weight: 600; font-size: 1.15rem; margin: 0; }
+.notes ul { margin: 0; padding-left: 1.2em; }
+.notes li { margin: 2px 0; }
+</style>
+
+<main>
+  <header style="display:grid;gap:6px">
+    <h1>คอมรู้ MAC ของเพื่อนได้ยังไง</h1>
+    <p class="sub">ต้นแบบภาพเคลื่อนไหวแบบใหม่ ทำจากฉาก ARP ในบท "ที่อยู่ 2 แบบ: MAC กับ IP" กด ▶ เล่น หรือกดเลือกขั้นด้านล่างได้เลย</p>
+  </header>
+
+  <ol class="chips" id="chips" aria-label="ขั้นของฉาก"></ol>
+
+  <div class="life" aria-live="polite">
+    <span class="icon" id="lifeIcon" aria-hidden="true">🏘️</span>
+    <div><div class="tag">ในชีวิตจริง</div><p id="lifeText"></p></div>
+  </div>
+
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 960 520" role="img" aria-label="แผนภาพเครือข่าย: คอมเรา Switch และคอม 3 เครื่อง">
+      <defs>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <g id="links"></g>
+      <g id="trails"></g>
+      <g id="ripples"></g>
+      <g id="nodes"></g>
+      <g id="notebook"></g>
+      <g id="bubbles"></g>
+      <g id="movers"></g>
+    </svg>
+  </div>
+
+  <div class="caption" id="caption" aria-live="polite"></div>
+
+  <div class="ctrl">
+    <button type="button" id="prev">⏮ ย้อน</button>
+    <button type="button" id="play" class="primary">▶ เล่นขั้นนี้</button>
+    <button type="button" id="next">ขั้นต่อไป ⏭</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:var(--bcast)"></i>ถามทุกเครื่อง (broadcast)</span>
+    <span><i style="background:var(--reply)"></i>ตอบกลับเครื่องเดียว (unicast)</span>
+    <span><i style="background:var(--deliver)"></i>ส่งของจริง</span>
+  </div>
+
+  <section class="notes">
+    <h2>สิ่งที่ต่างจากภาพเคลื่อนไหวเดิม</h2>
+    <ul>
+      <li>มีแถบ <b>ในชีวิตจริง</b> เดินคู่ไปกับภาพเครือข่ายทุกขั้น</li>
+      <li>ฉากหนึ่งมีเรื่องเดียว คำถามกับคำตอบไม่โผล่ขึ้นพร้อมกัน แบ่งเป็นขั้นที่กดย้อนดูได้</li>
+      <li>เห็น <b>สิ่งที่เครื่องรู้</b> คือสมุดจด IP → MAC ที่ว่างอยู่ แล้วถูกเขียนลงไปให้เห็น</li>
+      <li>ของที่วิ่งมีป้ายบอกว่าข้างในเขียนอะไร และใช้สีต่างกันระหว่างถามทุกคน ตอบคนเดียว และส่งของจริง</li>
+      <li>ทางที่ของวิ่งผ่านจะค้างเป็นเส้นไว้ หยุดภาพตรงไหนก็ยังเข้าใจว่าเกิดอะไรขึ้น</li>
+      <li>เครื่องที่ไม่ใช่ จะพูดว่า "ไม่ใช่ฉัน" แล้วจางลง ส่วนเครื่องที่ใช่จะเด่นขึ้นมา</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.append(e); return e; };
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  const N = {
+    me:  { x: 150, y: 210, label: "คอมเรา", sub: "192.168.1.10" },
+    sw:  { x: 450, y: 210, label: "Switch", sub: "" },
+    pc1: { x: 760, y: 80,  label: "คอม 1", sub: "192.168.1.20" },
+    pc2: { x: 760, y: 250, label: "คอม 2", sub: "192.168.1.25" },
+    pc3: { x: 760, y: 420, label: "คอม 3", sub: "192.168.1.30" },
+  };
+  const LINKS = [["me", "sw"], ["sw", "pc1"], ["sw", "pc2"], ["sw", "pc3"]];
+
+  // ---- static drawing
+  LINKS.forEach(([a, b]) => el("line", { x1: N[a].x, y1: N[a].y, x2: N[b].x, y2: N[b].y, stroke: "#3a3e4b", "stroke-width": 6, "stroke-linecap": "round" }, $("links")));
+  const nodeEls = {};
+  for (const id in N) {
+    const n = N[id], g = el("g", { transform: `translate(${n.x} ${n.y})` }, $("nodes"));
+    if (id === "sw") {
+      el("rect", { x: -60, y: -20, width: 120, height: 40, rx: 8, fill: "#4ca56b", stroke: "#0b1220", "stroke-width": 3 }, g);
+      [-40, -20, 0, 20, 40].forEach(px => el("rect", { x: px - 6, y: -6, width: 12, height: 14, fill: "#0b1220" }, g));
+    } else {
+      el("rect", { x: -44, y: -40, width: 88, height: 60, rx: 7, fill: "#cfe8ff", stroke: "#0b1220", "stroke-width": 3 }, g);
+      el("rect", { x: -36, y: -32, width: 72, height: 44, rx: 3, fill: "#3b82c4" }, g);
+      el("rect", { x: -26, y: 26, width: 52, height: 9, rx: 4, fill: "#9aa7b4" }, g);
+    }
+    const side = id.startsWith("pc"); // right column: label beside the icon so it never sits on the next computer
+    const t = el("text", { x: side ? 58 : 0, y: side ? -6 : id === "sw" ? 46 : 62, "text-anchor": side ? "start" : "middle", "font-size": 22, "font-weight": 700, fill: css("--text") }, g); t.textContent = n.label;
+    if (n.sub) { const s = el("text", { x: side ? 58 : 0, y: side ? 20 : 86, "text-anchor": side ? "start" : "middle", "font-size": 18, fill: css("--muted") }, g); s.textContent = n.sub; }
+    nodeEls[id] = g;
+  }
+
+  // notebook = what "คอมเรา" knows
+  const nb = el("g", { transform: "translate(40 330)" }, $("notebook"));
+  el("rect", { width: 340, height: 150, rx: 12, fill: "#fff8e1", stroke: "#0b1220", "stroke-width": 3 }, nb);
+  const nbTitle = el("text", { x: 16, y: 32, "font-size": 19, "font-weight": 700, fill: "#2b2b2b" }, nb); nbTitle.textContent = "📒 สมุดจดของคอมเรา";
+  const h1 = el("text", { x: 16, y: 66, "font-size": 16, fill: "#6b5a2b", "font-weight": 600 }, nb); h1.textContent = "IP";
+  const h2 = el("text", { x: 150, y: 66, "font-size": 16, fill: "#6b5a2b", "font-weight": 600 }, nb); h2.textContent = "MAC";
+  el("line", { x1: 12, y1: 76, x2: 328, y2: 76, stroke: "#d8c79a", "stroke-width": 2 }, nb);
+  const rowIp = el("text", { x: 16, y: 108, "font-size": 18, fill: "#2b2b2b" }, nb);
+  const rowMac = el("text", { x: 150, y: 108, "font-size": 18, fill: "#2b2b2b", "font-weight": 700 }, nb);
+  const rowEmpty = el("text", { x: 16, y: 108, "font-size": 17, fill: "#a08a4f" }, nb); rowEmpty.textContent = "ยังว่างอยู่ ไม่รู้ MAC ของ .30";
+  const nbFlash = el("rect", { x: 8, y: 84, width: 324, height: 36, rx: 6, fill: css("--deliver"), opacity: 0 }, nb);
+  nb.insertBefore(nbFlash, rowIp);
+
+  // ---- helpers for dynamic parts
+  const clear = id => $(id).replaceChildren();
+  function trail(path, color) {
+    for (let i = 0; i < path.length - 1; i++) {
+      const a = N[path[i]], b = N[path[i + 1]];
+      el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: color, "stroke-width": 8, "stroke-linecap": "round", opacity: 0.9 }, $("trails"));
+    }
+  }
+  function card(lines, color) { // envelope with readable "front label"
+    const g = el("g", {}, $("movers"));
+    const w = 196, h = 30 + lines.length * 24;
+    el("rect", { x: -w / 2, y: -h / 2, width: w, height: h, rx: 8, fill: "#fff6d6", stroke: color, "stroke-width": 4 }, g);
+    lines.forEach((l, i) => { const t = el("text", { x: -w / 2 + 12, y: -h / 2 + 26 + i * 24, "font-size": 16, "font-weight": i === 0 ? 700 : 400, fill: "#1b1b1b" }, g); t.textContent = l; });
+    return g;
+  }
+  function bubble(at, text, color, faded) {
+    const n = N[at], g = el("g", { transform: `translate(${n.x - 230} ${n.y - 22})`, opacity: faded ? 0.45 : 1 }, $("bubbles"));
+    el("rect", { x: 0, y: -22, width: 150, height: 44, rx: 22, fill: color, stroke: "#0b1220", "stroke-width": 2 }, g);
+    const t = el("text", { x: 75, y: 7, "text-anchor": "middle", "font-size": 19, "font-weight": 700, fill: "#0e0f13" }, g); t.textContent = text;
+    return g;
+  }
+  function setNode(id, mode) { // normal | dim | hot
+    const g = nodeEls[id];
+    g.style.opacity = mode === "dim" ? 0.35 : 1;
+    g.setAttribute("filter", mode === "hot" ? "url(#glow)" : "");
+  }
+  // where a moving card parks at each node: above the left side, to the left of the right-hand computers
+  const PARK = { me: [0, -85], sw: [0, -75], pc1: [-165, 0], pc2: [-165, 0], pc3: [-165, 0] };
+  const at = id => `translate(${N[id].x + PARK[id][0]}px, ${N[id].y + PARK[id][1]}px)`;
+  function move(g, path, msPerHop) {
+    const frames = path.map(p => ({ transform: at(p) }));
+    g.style.transform = frames[frames.length - 1].transform;
+    if (reduce) return Promise.resolve();
+    return g.animate(frames, { duration: msPerHop * (path.length - 1), easing: "ease-in-out" }).finished;
+  }
+  function ripple(color) {
+    if (reduce) return;
+    for (let i = 0; i < 3; i++) {
+      const c = el("circle", { cx: N.me.x, cy: N.me.y, r: 40, fill: "none", stroke: color, "stroke-width": 5 }, $("ripples"));
+      c.animate([{ r: 40, opacity: 0.9 }, { r: 260, opacity: 0 }], { duration: 1400, delay: i * 350, easing: "ease-out", fill: "forwards" });
+      c.animate([{ transform: "scale(1)" }], { duration: 1 }); // keep element alive in older engines
+    }
+  }
+  const wait = ms => reduce ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+  function notebook(filled, flash) {
+    rowEmpty.style.display = filled ? "none" : "";
+    rowIp.textContent = filled ? "192.168.1.30" : "";
+    rowMac.textContent = filled ? "AA:BB:CC:00:00:03" : "";
+    if (flash && !reduce) nbFlash.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 1200, easing: "ease-out" });
+  }
+
+  // ---- steps: draw(animate) builds the END state of that step; animate=true also plays the motion
+  const BC = css("--bcast"), RP = css("--reply"), DV = css("--deliver");
+  const STEPS = [
+    {
+      chip: "1 · ปัญหา",
+      life: ["📦", "เรารู้บ้านเลขที่ของเพื่อน แต่ไรเดอร์ในซอยส่งของตามหน้าคน เราเลยต้องรู้ด้วยว่าใครคือเจ้าของบ้านนั้น"],
+      caption: "คอมเรามีของจะส่งให้ <b>192.168.1.30</b> แต่ในวงเดียวกัน Switch ส่งของตาม <b>MAC</b> ดูสมุดจดสิ ยังไม่รู้ MAC ของเครื่องนี้เลย",
+      draw() { notebook(false); },
+    },
+    {
+      chip: "2 · ตะโกนถาม",
+      life: ["📢", "ยืนหน้าซอยแล้วตะโกนว่า ใครอยู่บ้านเลขที่ 30 ช่วยขานหน่อย ทุกบ้านในซอยได้ยินหมด"],
+      caption: "คอมเราส่งคำถามถึง <b>ทุกเครื่องในวง</b> เรียกว่า <b>broadcast</b> Switch ก๊อปคำถามส่งไปทุกสาย",
+      async draw(anim) {
+        notebook(false);
+        trail(["me", "sw"], BC); ["pc1", "pc2", "pc3"].forEach(p => trail(["sw", p], BC));
+        const q = () => card(["ถึง: ทุกเครื่อง", "ใครคือ 192.168.1.30 ?"], BC);
+        if (!anim) { ["pc1", "pc2", "pc3"].forEach(p => { q().style.transform = at(p); }); return; }
+        ripple(BC);
+        const first = q(); await move(first, ["me", "sw"], 900); first.remove();
+        await Promise.all(["pc1", "pc2", "pc3"].map(p => move(q(), ["sw", p], 900)));
+      },
+    },
+    {
+      chip: "3 · ใช่ฉันไหม",
+      life: ["🙋", "บ้านเลขที่ 20 กับ 25 ได้ยินแล้วเงียบ เพราะไม่ใช่บ้านตัวเอง บ้านเลขที่ 30 ยกมือว่าฉันเอง"],
+      caption: "ทุกเครื่องเปิดอ่าน แล้วดูว่า IP ที่ถามตรงกับของตัวเองไหม คอม 1 กับคอม 2 <b>ไม่ใช่</b> ก็ทิ้งไป คอม 3 <b>ใช่</b>",
+      async draw(anim) {
+        notebook(false);
+        bubble("pc1", "ไม่ใช่ฉัน", "#c9ccd6", true); setNode("pc1", "dim");
+        if (anim) await wait(500);
+        bubble("pc2", "ไม่ใช่ฉัน", "#c9ccd6", true); setNode("pc2", "dim");
+        if (anim) await wait(500);
+        bubble("pc3", "ฉันเอง!", RP, false); setNode("pc3", "hot");
+      },
+    },
+    {
+      chip: "4 · ตอบกลับ",
+      life: ["🗣️", "เจ้าของบ้านเลขที่ 30 เดินมาบอกเราคนเดียวว่า ผมเอง หน้าตาผมเป็นแบบนี้ ไม่ต้องตะโกนบอกทั้งซอย"],
+      caption: "คอม 3 ตอบกลับหา <b>คอมเราเครื่องเดียว</b> เรียกว่า <b>unicast</b> ในคำตอบมี MAC ของคอม 3 อยู่ด้วย",
+      async draw(anim) {
+        notebook(false); setNode("pc1", "dim"); setNode("pc2", "dim"); setNode("pc3", "hot");
+        trail(["pc3", "sw", "me"], RP);
+        const a = card(["ถึง: คอมเรา", "ฉันคือ .30", "MAC ฉัน: …:00:03"], RP);
+        if (!anim) { a.style.transform = at("me"); return; }
+        a.style.transform = at("pc3");
+        await move(a, ["pc3", "sw", "me"], 1000);
+      },
+    },
+    {
+      chip: "5 · จดลงสมุด",
+      life: ["📒", "เราจดไว้ในสมุดว่าบ้านเลขที่ 30 คือคนหน้าตาแบบนี้ ครั้งหน้าจะได้ไม่ต้องตะโกนถามอีก"],
+      caption: "คอมเรา <b>จดลงสมุด</b> ว่า 192.168.1.30 คือ MAC …:00:03 สมุดนี้ของจริงเรียกว่า <b>ARP table</b> ครั้งหน้าไม่ต้องถามซ้ำ",
+      draw(anim) { notebook(true, anim); setNode("pc3", "hot"); },
+    },
+    {
+      chip: "6 · ส่งของจริง",
+      life: ["🛵", "ไรเดอร์ถือกล่องที่เขียนหน้าผู้รับไว้ชัด ๆ เดินไปส่งบ้านเลขที่ 30 บ้านเดียว บ้านอื่นไม่ได้อะไร"],
+      caption: "คราวนี้ส่งของได้แล้ว บนใบปะหน้าเขียน <b>MAC ผู้รับ</b> Switch เลยส่งไปที่ <b>คอม 3 เครื่องเดียว</b> เครื่องอื่นไม่ได้รับ",
+      async draw(anim) {
+        notebook(true); setNode("pc1", "dim"); setNode("pc2", "dim"); setNode("pc3", "hot");
+        trail(["me", "sw", "pc3"], DV);
+        const box = card(["📦 ถึง MAC …:00:03", "IP ผู้รับ: 192.168.1.30"], DV);
+        if (!anim) { box.style.transform = at("pc3"); return; }
+        box.style.transform = at("me");
+        await move(box, ["me", "sw", "pc3"], 1000);
+      },
+    },
+  ];
+
+  // ---- player
+  let cur = 0, busy = false;
+  const chipBtns = STEPS.map((s, i) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button"; b.textContent = s.chip; b.addEventListener("click", () => go(i, false));
+    li.append(b); $("chips").append(li); return b;
+  });
+  function reset() {
+    ["trails", "ripples", "bubbles", "movers"].forEach(clear);
+    for (const id in nodeEls) setNode(id, "normal");
+  }
+  async function go(i, anim) {
+    if (busy) return;
+    cur = i; busy = anim;
+    reset();
+    const s = STEPS[i];
+    $("lifeIcon").textContent = s.life[0]; $("lifeText").textContent = s.life[1];
+    $("caption").innerHTML = s.caption;
+    $("count").textContent = `ขั้น ${i + 1} จาก ${STEPS.length}`;
+    chipBtns.forEach((b, j) => { b.classList.toggle("on", j === i); b.classList.toggle("done", j < i); b.setAttribute("aria-current", j === i ? "step" : "false"); });
+    $("prev").disabled = i === 0; $("next").disabled = i === STEPS.length - 1;
+    try { await s.draw(anim); } finally { busy = false; }
+  }
+  $("play").addEventListener("click", () => go(cur, true));
+  $("next").addEventListener("click", () => go(Math.min(cur + 1, STEPS.length - 1), true));
+  $("prev").addEventListener("click", () => go(Math.max(cur - 1, 0), false));
+  const h = /^#s([1-6])$/.exec(location.hash); go(h ? +h[1] - 1 : 0, false);
+})();
+</script>
