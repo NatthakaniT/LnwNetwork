@@ -23,7 +23,7 @@ describe('CoursePicker', () => {
   it('มีปุ่มข้ามไปอีกสองเว็บ', () => {
     render(<CoursePicker storage={memoryStorage()} />)
     expect(screen.getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', 'https://port-iota-woad.vercel.app')
-    expect(screen.getByRole('link', { name: 'วันของฉัน' })).toHaveAttribute('href', 'https://in-me-psi.vercel.app')
+    expect(screen.getByRole('link', { name: 'MY Daily' })).toHaveAttribute('href', 'https://in-me-psi.vercel.app')
   })
   it('แสดงข้อความแจ้งเตือนได้', () => {
     render(<CoursePicker storage={memoryStorage()} notice="ต้องเรียนบทก่อนหน้าก่อนนะ" />)

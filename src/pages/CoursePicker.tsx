@@ -36,7 +36,7 @@ export function CoursePicker({ storage, notice, onDismissNotice, today = dayKey(
       )}
       <nav className="site-links rise" aria-label="เว็บอื่นของผม">
         <a className="btn" href="https://port-iota-woad.vercel.app">Portfolio</a>
-        <a className="btn" href="https://in-me-psi.vercel.app">วันของฉัน</a>
+        <a className="btn" href="https://in-me-psi.vercel.app">MY Daily</a>
       </nav>
       <header className="map-head">
         <p className="hud-tag rise"><span className="dot" aria-hidden="true" />LnwNetwork // player online</p>
