@@ -20,6 +20,11 @@ describe('CoursePicker', () => {
     expect(screen.getByText('⏱ ประมาณ 5 ชั่วโมงครึ่ง')).toBeInTheDocument()
     expect(screen.getByText('⏱ ประมาณ 3 ชั่วโมงครึ่ง')).toBeInTheDocument()
   })
+  it('มีปุ่มข้ามไปอีกสองเว็บ', () => {
+    render(<CoursePicker storage={memoryStorage()} />)
+    expect(screen.getByRole('link', { name: 'Portfolio' })).toHaveAttribute('href', 'https://port-iota-woad.vercel.app')
+    expect(screen.getByRole('link', { name: 'วันของฉัน' })).toHaveAttribute('href', 'https://in-me-psi.vercel.app')
+  })
   it('แสดงข้อความแจ้งเตือนได้', () => {
     render(<CoursePicker storage={memoryStorage()} notice="ต้องเรียนบทก่อนหน้าก่อนนะ" />)
     expect(screen.getByRole('status')).toHaveTextContent('ต้องเรียนบทก่อนหน้าก่อนนะ')

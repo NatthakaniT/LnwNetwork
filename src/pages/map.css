@@ -13,6 +13,7 @@
 }
 
 /* ---------- หัวหน้า ---------- */
+.site-links { margin-top: 16px; }
 .map-head { position: relative; }
 .map-head h1 {
   font-size: 2.6rem;
