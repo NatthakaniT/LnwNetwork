@@ -4,10 +4,12 @@ import { ccna } from '../content/courses'
 import type { Course, Lesson, Part, QuizQuestion } from '../content/types'
 import { QuizView } from '../quiz/QuizView'
 import { ScenePlayer } from '../scenes/ScenePlayer'
+import { ClipPlayer } from '../scenes/ClipPlayer'
 import { Bits8 } from '../tryit/Bits8'
 import { LabView } from '../lab/LabView'
 import { ActivityView } from '../lab/ActivityView'
 import { GitLabView } from '../lab/GitLabView'
+import { HtmlLabView } from '../lab/HtmlLabView'
 import { RealTry } from './RealTry'
 import { isUnlocked, loadProgress, markCompleted, markStudied, saveProgress } from '../progress/progress'
 import type { Progress, StepKey } from '../progress/progress'
@@ -119,7 +121,7 @@ function LessonBody({ lesson, course, parts, storage, initial }: { lesson: Lesso
   }, [lesson.id, step, storage, course.storageKey])
 
   // ขั้นที่บทไม่มีเนื้อหา ถือว่าผ่านเอง
-  const missing: Partial<Record<StepKey, boolean>> = { scenes: !lesson.scenes, lab: !lesson.lab }
+  const missing: Partial<Record<StepKey, boolean>> = { scenes: !lesson.scenes && !lesson.clip, lab: !lesson.lab }
   const isDone = (k: StepKey) => done.has(k) || !!missing[k]
   const canOpen = (i: number) => steps.slice(0, i).every((s) => isDone(s.key))
 
@@ -188,7 +190,9 @@ function LessonBody({ lesson, course, parts, storage, initial }: { lesson: Lesso
           <PrecheckStep questions={lesson.precheck!} requires={lesson.requires ?? []} parts={parts} termIds={termIds} onDone={() => setStepIdx(stepIdx + 1)} />
         )}
         {step === 'video' && <VideoStep videos={lesson.videos} termIds={termIds} onNext={() => setStepIdx(stepIdx + 1)} />}
-        {step === 'scenes' && (lesson.scenes
+        {step === 'scenes' && (lesson.clip
+          ? <ClipPlayer lessonId={lesson.id} clip={lesson.clip} termIds={termIds} onFinished={onScenesFinished} />
+          : lesson.scenes
           ? <ScenePlayer lessonId={lesson.id} set={lesson.scenes} termIds={termIds} onFinished={onScenesFinished} />
           : <p>บทนี้ไม่มีภาพทบทวน ไปขั้นต่อไปได้เลย</p>)}
         {step === 'scenes' && lesson.tryIt && <Bits8 tryIt={lesson.tryIt} onDone={onTryItDone} />}
@@ -197,6 +201,8 @@ function LessonBody({ lesson, course, parts, storage, initial }: { lesson: Lesso
             ? <LabView lab={lesson.lab} termIds={termIds} onDone={onLabDone} />
             : lesson.lab.kind === 'git'
               ? <GitLabView lab={lesson.lab} onDone={onLabDone} />
+              : lesson.lab.kind === 'html'
+              ? <HtmlLabView lab={lesson.lab} termIds={termIds} onDone={onLabDone} />
               : <ActivityView lab={lesson.lab} termIds={termIds} onDone={onLabDone} />)
           : <p>บทนี้ไม่มีให้ลองเล่น ไปขั้นต่อไปได้เลย</p>)}
         {step === 'lab' && lesson.realTry && <RealTry realTry={lesson.realTry} />}

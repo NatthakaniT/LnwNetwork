@@ -42,6 +42,7 @@ function learnerTexts(l: Lesson): string[] {
   const out = [l.analogyTh, ...quizTexts(l.quiz ?? []), ...quizTexts(l.precheck ?? []), ...l.videos.map((v) => v.noteTh ?? '')]
   // realTry: สแกนเฉพาะ introTh/expectTh ไม่สแกน cmd เพราะเป็นคำสั่งจริง
   out.push(...(l.requires ?? []).map((r) => r.useTh), l.tryIt?.introTh ?? '', l.realTry?.introTh ?? '', ...(l.realTry?.steps ?? []).map((s) => s.expectTh), ...(l.deepDives ?? []).flatMap((d) => [d.titleTh, d.bodyTh]))
+  out.push(...Object.values(l.clip?.chapters ?? {}), ...(l.clip?.lines ?? []).map((x) => x.c))
   for (const a of l.scenes?.actors ?? []) {
     out.push(a.label ?? '', ...(a.lines ?? []), a.titleTh ?? '', ...(a.columns ?? []), ...(a.rows ?? []).flat())
   }
@@ -52,6 +53,7 @@ function learnerTexts(l: Lesson): string[] {
   if (l.lab) out.push(l.lab.introTh)
   if (l.lab?.kind === 'network') for (const g of l.lab.goals) out.push(g.taskTh, g.hintTh)
   else if (l.lab?.kind === 'git') for (const g of l.lab.goals) out.push(g.taskTh, g.hintTh)
+  else if (l.lab?.kind === 'html') for (const g of l.lab.goals) out.push(g.taskTh, g.hintTh, g.doneTh)
   else if (l.lab) out.push(...l.lab.items.map((i) => i.textTh), l.lab.explainTh, l.lab.rightTh ?? '')
   return out
 }
@@ -62,7 +64,10 @@ function validateReady(l: Lesson, glossaryIds: Set<string>, errs: string[], requ
   const id = l.id
   if (l.videos.length === 0) errs.push(`บท ${id}: ยังไม่มีคลิปวิดีโอ`)
   else if (!l.videos[0].durationSec) errs.push(`บท ${id}: คลิปหลักไม่มีความยาว (durationSec) เวลาเรียนบนการ์ดจะน้อยเกินจริง`)
-  if (!l.scenes || l.scenes.scenes.length === 0) errs.push(`บท ${id}: ยังไม่มีภาพเคลื่อนไหว (scenes)`)
+  if (!l.clip && (!l.scenes || l.scenes.scenes.length === 0)) errs.push(`บท ${id}: ยังไม่มีคลิปสรุป (clip) หรือภาพเคลื่อนไหว (scenes)`)
+  for (const x of l.clip?.lines ?? []) {
+    if (!l.clip!.chapters[x.v]) errs.push(`บท ${id}: คำบรรยายคลิปอ้างช่วง "${x.v}" ที่ไม่มีใน chapters`)
+  }
   if (!l.lab) errs.push(`บท ${id}: ยังไม่มีห้องทดลอง (lab)`)
   if (l.lab?.kind === 'network') {
     l.lab.goals.forEach((g, i) => {
@@ -70,6 +75,8 @@ function validateReady(l: Lesson, glossaryIds: Set<string>, errs: string[], requ
     })
   }
 
+  if (l.lab?.kind === 'html' && l.lab.goals.length === 0) errs.push(`บท ${id}: ช่องลองโค้ดไม่มีเป้าหมาย (goals)`)
+  if (l.lab?.kind === 'html') l.lab.goals.forEach((g, i) => { if (!g.selector === !g.check) errs.push(`บท ${id}: ช่องลองโค้ดข้อ ${i + 1} ต้องมี selector หรือ check อย่างใดอย่างหนึ่ง`) })
   if (l.lab?.kind === 'git') {
     const { allowed, goals, friendScript } = l.lab
     if (allowed.length === 0) errs.push(`บท ${id}: ห้องทดลอง git ไม่มีคำสั่งที่อนุญาต (allowed)`)

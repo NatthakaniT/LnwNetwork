@@ -139,3 +139,6 @@
   .lab button:not(.term-btn), .activity button:not(.term-btn) { transition: none; }
   .lab button:not(.term-btn):hover:not(:disabled), .activity button:not(.term-btn):hover:not(:disabled) { transform: none; }
 }
+.activity-list li > span:has(+ select) { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.activity-list li:has(> select) { flex-wrap: wrap; }
+.activity select { flex: 1 1 12rem; min-width: 0; max-width: 100%; }

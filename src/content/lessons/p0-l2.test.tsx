@@ -30,35 +30,11 @@ describe('lesson p0-l2', () => {
     expect(validateCourse(course, glossary)).toEqual([])
   })
 
-  it('บทพูดทุกฉากไม่เกิน 180 ตัวอักษร ไม่มีตัวเลขหรือวงเล็บ และมี 6-14 ฉาก', () => {
-    const scenes = lesson.scenes!.scenes
-    expect(scenes.length).toBeGreaterThanOrEqual(6)
-    expect(scenes.length).toBeLessThanOrEqual(14)
-    for (const s of scenes) {
-      expect([...s.narrationTh].length, s.id).toBeLessThanOrEqual(180)
-      expect(s.narrationTh, s.id).not.toMatch(/[0-9()]/)
-    }
-  })
-
-  it('เป็นฉากแบบ v2: เปิดด้วยปัญหา / ต่อเป็นทอดกับสายขาด และส่งในหมู่บ้านกับข้ามไม่ได้ แยกฉากกัน', () => {
-    const set = lesson.scenes!
-    expect(set.style).toBe('v2')
-    for (const s of set.scenes) {
-      expect(s.chipTh, s.id).toBeTruthy()
-      expect(s.lifeTh, s.id).toBeTruthy()
-      expect(s.lifeIcon, s.id).toBeTruthy()
-      for (const a of s.actions) {
-        if (a.type === 'moveAlong' || a.type === 'move') expect(set.actors.find((x) => x.id === a.actor)!.kind, `${s.id} ${a.actor}`).toBe('card')
-      }
-    }
-    const ids = set.scenes.map((s) => s.id)
-    expect(set.scenes[0].narrationTh.startsWith('จะต่อคอมหลายเครื่อง')).toBe(true) // กฎ 4.4 เปิดด้วยปัญหา
-    expect(ids.indexOf('s3b')).toBe(ids.indexOf('s3') + 1)
-    // ขาดแค่สายกลาง คอม 3 กับคอม 4 ยังถึงกัน แต่ไปหาคอม 1 คอม 2 ไม่ได้
-    expect(set.scenes.find((s) => s.id === 's3b')!.narrationTh).toContain('ส่งไปหาคอมหนึ่งกับคอมสองไม่ได้')
-    expect(ids.indexOf('s6b')).toBe(ids.indexOf('s6') + 1)
-    const s6 = set.scenes.find((s) => s.id === 's6')!
-    expect(s6.actions.some((a) => a.type === 'say')).toBe(false) // ฉากส่งได้ ยังไม่บอกว่าข้ามไม่ได้
+  it('คลิปสรุป: ประโยคสั้น และสอนศัพท์ของบทครบทุกคำ', () => {
+    const lines = lesson.clip!.lines.map((l) => l.c)
+    for (const c of lines) expect([...c].length, c).toBeLessThanOrEqual(75)
+    const all = lines.join(' ').toLowerCase()
+    for (const t of lesson.terms!) expect(all, t).toContain(t.replace('-', ' '))
   })
 
   it('คำถาม: th 3-4 ข้อ, en 2-3 ข้อ มีคำแปลและ keywords ครบ', () => {
@@ -178,7 +154,7 @@ describe('lesson p0-l2', () => {
     beforeEach(() => { window.location.hash = ''; errSpy = vi.spyOn(console, 'error') })
     afterEach(() => { errSpy.mockRestore() })
 
-    it('เล่นได้ครบ: คลิป → ภาพทบทวน → ห้องทดลอง → คำถาม', async () => {
+    it('เล่นได้ครบ: คลิป → คลิปสรุป → ห้องทดลอง → คำถาม', async () => {
       const u = userEvent.setup()
       const storage = memoryStorage()
       saveProgress({ version: 1, completed: ['p0-l1'] }, storage) // บทที่ 1 ผ่านแล้ว บทนี้จึงเปิดได้
@@ -192,14 +168,9 @@ describe('lesson p0-l2', () => {
       expect(screen.getByTitle(lesson.videos[0].titleTh)).toBeInTheDocument()
       await u.click(screen.getByRole('button', { name: 'ไปขั้นต่อไป' }))
 
-      // 2. ภาพทบทวน
-      const scenes = lesson.scenes!.scenes
-      expect(container.querySelector('.sp-caption')).toHaveTextContent(scenes[0].narrationTh) // ข้อความถูกห่อ Term จึงแยกเป็นหลายท่อน
-      const nextScene = screen.getByRole('button', { name: /ฉากต่อไป/ })
-      while (!container.querySelector('.sp-caption')!.textContent!.includes('ชื่อ Switch')) await u.click(nextScene)
-      expect(container.querySelector('.sp-caption button')).toBeInTheDocument() // ศัพท์ในคำบรรยายกดได้
-      while (!(nextScene as HTMLButtonElement).disabled) await u.click(nextScene)
-      fireEvent.ended(container.querySelector('audio')!) // ฉากสุดท้ายเล่นจบ
+      // 2. คลิปสรุป: ดูจบแล้วไปต่อได้
+      expect(screen.getAllByRole('button', { name: 'Gateway' }).length).toBeGreaterThan(0) // ศัพท์ในข้อความกดได้
+      fireEvent.ended(container.querySelector('video')!)
       await u.click(screen.getByRole('button', { name: 'ไปขั้นต่อไป' }))
 
       // 3. ห้องทดลอง: เห็นคำแนะนำและเป้าหมายแรก แล้วทำให้ครบ 3 เป้าหมาย (ใช้เวลาจริง)

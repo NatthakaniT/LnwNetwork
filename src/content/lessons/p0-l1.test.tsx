@@ -21,36 +21,14 @@ describe('lesson p0-l1', () => {
     expect(validateCourse(course, glossary)).toEqual([])
   })
 
-  it('บทพูดทุกฉากไม่เกิน 180 ตัวอักษร ไม่มีตัวเลขหรือวงเล็บ และมี 6-10 ฉาก', () => {
-    const scenes = lesson.scenes!.scenes
-    expect(scenes.length).toBeGreaterThanOrEqual(6)
-    expect(scenes.length).toBeLessThanOrEqual(10)
-    for (const s of scenes) {
-      expect([...s.narrationTh].length, s.id).toBeLessThanOrEqual(180)
-      expect(s.narrationTh, s.id).not.toMatch(/[0-9()]/)
-    }
+  it('คลิปสรุป: ประโยคสั้น และสอนศัพท์ของบทครบทุกคำ', () => {
+    const lines = lesson.clip!.lines.map((l) => l.c)
+    for (const c of lines) expect([...c].length, c).toBeLessThanOrEqual(75)
+    const all = lines.join(' ').toLowerCase()
+    for (const t of lesson.terms!) expect(all, t).toContain(t)
   })
 
-  it('เป็นฉากแบบ v2: ทุกฉากมีชื่อฉากและแถบชีวิตจริง ของที่วิ่งเป็นซองมีป้ายหน้าซอง', () => {
-    const set = lesson.scenes!
-    expect(set.style).toBe('v2')
-    for (const s of set.scenes) {
-      expect(s.chipTh, s.id).toBeTruthy()
-      expect(s.lifeTh, s.id).toBeTruthy()
-      expect(s.lifeIcon, s.id).toBeTruthy()
-      for (const a of s.actions) {
-        if (a.type === 'moveAlong') expect(set.actors.find((x) => x.id === a.actor)!.kind, `${s.id} ${a.actor}`).toBe('card')
-      }
-    }
-    // บทนี้สอนคำว่า data ในความหมาย ข้อมูลที่ส่ง (บทห่อของใช้ต่อเป็นชั้นในสุด)
-    expect(lesson.terms).toContain('data')
-    expect(set.scenes.find((s) => s.id === 's3')!.narrationTh).toContain('เรียกว่า data')
-    // ฉาก network มีคอมมากกว่าสองเครื่อง ตามที่บทพูดบอกว่า หลายเครื่อง
-    const s4 = set.scenes.find((s) => s.id === 's4')!
-    expect((s4.setup ?? []).filter((a) => a.type === 'show' && set.actors.find((x) => x.id === a.actor)!.kind === 'pc').length).toBeGreaterThan(2)
-  })
-
-  it('เล่นได้ครบ: คลิป → ภาพทบทวน → กิจกรรม → คำถาม', async () => {
+  it('เล่นได้ครบ: คลิป → คลิปสรุป → กิจกรรม → คำถาม', async () => {
     const u = userEvent.setup()
     const { container } = render(<LessonPage id="p0-l1" storage={memoryStorage()} />)
 
@@ -58,14 +36,10 @@ describe('lesson p0-l1', () => {
     expect(screen.getByTitle(lesson.videos[0].titleTh)).toBeInTheDocument()
     await u.click(screen.getByRole('button', { name: 'ไปขั้นต่อไป' }))
 
-    // 2. ภาพทบทวน
-    const scenes = lesson.scenes!.scenes
-    expect(screen.getByText(scenes[0].narrationTh)).toBeInTheDocument()
-    const nextScene = screen.getByRole('button', { name: /ฉากต่อไป/ })
-    for (let i = 0; i < 3; i++) await u.click(nextScene)
-    expect(screen.getAllByRole('button', { name: 'network' }).length).toBeGreaterThan(0) // ศัพท์ในคำบรรยายกดได้
-    while (!(nextScene as HTMLButtonElement).disabled) await u.click(nextScene)
-    fireEvent.ended(container.querySelector('audio')!) // ฉากสุดท้ายเล่นจบ
+    // 2. คลิปสรุป: ดูจบแล้วไปต่อได้
+    expect(screen.getByRole('button', { name: 'ไปขั้นต่อไป' })).toBeDisabled()
+    expect(screen.getAllByRole('button', { name: 'LAN' }).length).toBeGreaterThan(0)
+    fireEvent.ended(container.querySelector('video')!)
     await u.click(screen.getByRole('button', { name: 'ไปขั้นต่อไป' }))
 
     // 3. กิจกรรมจับคู่

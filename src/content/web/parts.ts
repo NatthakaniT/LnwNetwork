@@ -1,13 +1,28 @@
 import type { Lesson, Part } from '../types'
 import { build } from '../parts'
 import { lesson as w0l1 } from './lessons/w0-l1'
+import { lesson as w0l2 } from './lessons/w0-l2'
+import { lesson as w0l3 } from './lessons/w0-l3'
+import { lesson as w0l4 } from './lessons/w0-l4'
+import { lesson as w0l5 } from './lessons/w0-l5'
+import { lesson as w1l1 } from './lessons/w1-l1'
+import { lesson as w1l2 } from './lessons/w1-l2'
+import { lesson as w1l3 } from './lessons/w1-l3'
+import { lesson as w1l4 } from './lessons/w1-l4'
+import { lesson as w1l5 } from './lessons/w1-l5'
+import { lesson as w1l6 } from './lessons/w1-l6'
+import { lesson as w1l7 } from './lessons/w1-l7'
+import { lesson as w1l8 } from './lessons/w1-l8'
+import { lesson as w1l9 } from './lessons/w1-l9'
+import { lesson as w1l10 } from './lessons/w1-l10'
+import { lesson as w1l11 } from './lessons/w1-l11'
 
 // ภาคและบทตาม docs/study/roadmap-programmer.md: ปูพื้น → Frontend → Backend → Database → โปรเจกต์รวม → ปรับตามทีม
 // กลุ่ม '' = หัวข้อหลักของภาค, กลุ่มอื่น = หัวข้อย่อยที่แตกกิ่งออกไป / บทที่ยังไม่เขียนเป็นโครง (building)
 type Group = [groupTh: string, titles: string[]]
 
 /** บทที่เขียนเสร็จแล้ว แทนที่โครงบทที่รหัสเดียวกัน */
-const readyLessons: Lesson[] = [w0l1]
+const readyLessons: Lesson[] = [w0l1, w0l2, w0l3, w0l4, w0l5, w1l1, w1l2, w1l3, w1l4, w1l5, w1l6, w1l7, w1l8, w1l9, w1l10, w1l11]
 
 // shortcut: รหัสบทนับตามลำดับในภาค (w<ภาค>-l<ลำดับ>) แทรกบทกลางภาคแล้วรหัสบทหลังจากนั้นจะเลื่อน จึงเช็กชื่อบทที่พร้อมแล้วตอนโหลด (เหมือน security/parts.ts)
 function part(n: number, titleTh: string, en: string, groups: Group[]): Part {

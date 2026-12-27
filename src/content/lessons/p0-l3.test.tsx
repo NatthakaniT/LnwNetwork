@@ -47,13 +47,6 @@ describe('lesson p0-l3', () => {
     expect(glossary.some((g) => g.id === 'default-gateway')).toBe(false)
   })
 
-  it('บทพูดทุกฉากไม่เกิน 180 ตัวอักษร ไม่มีตัวเลขหรือวงเล็บ และมี 6-18 ฉาก', () => {
-    const scenes = lesson.scenes!.scenes
-    expect(scenes.length).toBeGreaterThanOrEqual(6)
-    expect(scenes.length).toBeLessThanOrEqual(18)
-    for (const s of scenes) { expect([...s.narrationTh].length, s.id).toBeLessThanOrEqual(180); expect(s.narrationTh, s.id).not.toMatch(/[0-9()]/) }
-  })
-
   it('ยังไม่ใช้เรื่องที่สอนบทหลัง (MAC, OSI, port, TCP)', () => {
     const texts: string[] = []
     const walk = (v: unknown) => {
@@ -65,42 +58,16 @@ describe('lesson p0-l3', () => {
     for (const w of [/\bMAC\b/, /\bOSI\b/, /\bTCP\b/, /\bports?\b/i, /พอร์ต/, /\blayers?\b/i, /เลเยอร์/]) expect(all).not.toMatch(w)
   })
 
-  it('บอกก่อนดูคลิปว่าช่วง Subnet mask ดูผ่าน ๆ ได้ (โน้ตเหนือคลิป ไม่ใช่บนเวทีฉาก 1)', () => {
+  it('บอกก่อนดูคลิปว่าช่วง Subnet mask ดูผ่าน ๆ ได้ (โน้ตเหนือคลิป)', () => {
     expect(lesson.videos[0].noteTh).toBe('คลิปนี้มีเรื่องเลข IP กับ Subnet mask แบบละเอียดด้วย ช่วงนั้นดูผ่าน ๆ ได้เลย ไม่ต้องเข้าใจตอนนี้ เดี๋ยวบท ที่อยู่ 2 แบบ กับภาค 1 เล่าให้ฟังทีละขั้น')
-    const labels = lesson.scenes!.actors.map((a) => a.label ?? '').join(' ')
-    expect(labels).not.toMatch(/Subnet mask/)
   })
 
-  it('ฉาก 7 บอกชัดว่าที่อยู่ผู้รับไม่เปลี่ยนเป็น Gateway / ฉาก 8 เรียกเครื่อง DNS ว่า DNS server', () => {
-    const [s7, s8] = ['s7', 's8'].map((id) => lesson.scenes!.scenes.find((s) => s.id === id)!)
-    expect(s7.narrationTh).toContain('ไม่เปลี่ยนเป็น Gateway')
-    expect(s8.narrationTh).toContain('เครื่อง DNS server')
-    expect(s8.narrationTh).not.toMatch(/[()]/) // TTS อ่านวงเล็บตรง ๆ
-    expect(s8.narrationTh).not.toContain('เครื่องที่ชื่อ DNS')
-    expect(glossary.find((g) => g.id === 'dns')!.explainTh).toContain('สมุดของคอม ไม่ได้ให้เบอร์โทร แต่ให้เลขที่อยู่ของเว็บ')
-  })
-
-  it('เป็นฉากแบบ v2: คำถามกับคำตอบ เหตุกับผล แยกฉาก ของที่วิ่งเป็นซองมีป้ายหน้าซอง', () => {
-    const set = lesson.scenes!
-    expect(set.style).toBe('v2')
-    for (const s of set.scenes) {
-      expect(s.chipTh, s.id).toBeTruthy()
-      expect(s.lifeTh, s.id).toBeTruthy()
-      expect(s.lifeIcon, s.id).toBeTruthy()
-      for (const a of s.actions) {
-        if (a.type === 'moveAlong' || a.type === 'move') expect(set.actors.find((x) => x.id === a.actor)!.kind, `${s.id} ${a.actor}`).toBe('card')
-      }
-    }
-    const ids = set.scenes.map((s) => s.id)
-    // ถาม DNS → DNS ตอบ → ส่งกล่อง / กล่องหาย → ส่งใหม่ / ส่งไป → ตอบกลับ / สมุดผิด → สมุดอีกเล่ม
-    for (const seq of [['s8', 's8b', 's8c'], ['s4', 's4b'], ['s6', 's6b'], ['s9', 's9b', 's9c'], ['s1', 's1b']]) {
-      expect(ids.slice(ids.indexOf(seq[0]), ids.indexOf(seq[0]) + seq.length)).toEqual(seq)
-    }
-    // DNS: ถามและตอบเป็นการส่งหาเครื่องเดียว (ฟ้า) ส่วนกล่องที่ส่งของจริงใช้สีภาค
-    const tones = (id: string) => set.scenes.find((s) => s.id === id)!.actions.flatMap((a) => (a.type === 'trail' ? [a.tone] : []))
-    expect(tones('s8')).toEqual(['reply'])
-    expect(tones('s8b')).toEqual(['reply'])
-    expect(tones('s8c')).toEqual(['deliver'])
+  it('คลิปสรุป: ประโยคสั้น สอนศัพท์ใหม่ครบ และบอกว่าที่อยู่ผู้รับไม่เปลี่ยน', () => {
+    const lines = lesson.clip!.lines.map((l) => l.c)
+    for (const c of lines) expect([...c].length, c).toBeLessThanOrEqual(75)
+    const all = lines.join(' ')
+    for (const t of ['packet', 'source', 'destination', 'Gateway', 'DNS', 'IP address']) expect(all).toContain(t)
+    expect(all).toContain('ที่อยู่ผู้รับบนกล่องไม่เปลี่ยน')
   })
 
   it('คำถาม: th 3-4 ข้อ, en 2-3 ข้อ มีคำแปลและ keywords ครบ', () => {
@@ -154,7 +121,7 @@ describe('lesson p0-l3', () => {
     beforeEach(() => { window.location.hash = ''; errSpy = vi.spyOn(console, 'error') })
     afterEach(() => { errSpy.mockRestore() })
 
-    it('เล่นได้ครบ: คลิป → ภาพทบทวน → กิจกรรม → คำถาม', async () => {
+    it('เล่นได้ครบ: คลิป → คลิปสรุป → กิจกรรม → คำถาม', async () => {
       const u = userEvent.setup()
       const storage = memoryStorage()
       saveProgress({ version: 1, completed: ['p0-l1', 'p0-l2'] }, storage)
@@ -169,13 +136,9 @@ describe('lesson p0-l3', () => {
       expect(container.querySelector('.video-note')).toHaveTextContent(lesson.videos[0].noteTh!)
       await u.click(screen.getByRole('button', { name: 'ไปขั้นต่อไป' }))
 
-      // 2. ภาพทบทวน
-      const scenes = lesson.scenes!.scenes
-      expect(container.querySelector('.sp-caption')).toHaveTextContent(scenes[0].narrationTh)
-      const nextScene = screen.getByRole('button', { name: /ฉากต่อไป/ })
-      while (!(nextScene as HTMLButtonElement).disabled) await u.click(nextScene)
-      expect(screen.getAllByRole('button', { name: 'DNS' }).length).toBeGreaterThan(0) // ศัพท์ในคำบรรยายกดได้
-      fireEvent.ended(container.querySelector('audio')!)
+      // 2. คลิปสรุป: ดูจบแล้วไปต่อได้
+      expect(screen.getAllByRole('button', { name: 'DNS' }).length).toBeGreaterThan(0) // ศัพท์ในข้อความกดได้
+      fireEvent.ended(container.querySelector('video')!)
       await u.click(screen.getByRole('button', { name: 'ไปขั้นต่อไป' }))
 
       // 3. กิจกรรมเรียงขั้นตอน: ยังไม่เรียง ไปขั้นต่อไปไม่ได้

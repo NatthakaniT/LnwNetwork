@@ -4,7 +4,6 @@ import { courseById } from '../../courses'
 import { webParts } from '../parts'
 import { webGlossary } from '../glossary'
 import { lesson } from './w0-l1'
-import { plainText } from '../../../glossary/plainText'
 
 const web = courseById('web')!
 
@@ -22,15 +21,15 @@ describe('lesson w0-l1', () => {
     expect(new Set(webGlossary.map((g) => g.en.toLowerCase())).size).toBe(webGlossary.length)
   })
 
-  it('บทพูด: 6-10 ฉาก ข้อความที่อ่านออกเสียงไม่เกิน 170 ตัวอักษร ไม่มีตัวเลข วงเล็บ และ emoji', () => {
-    const scenes = lesson.scenes!.scenes
-    expect(scenes.length).toBeGreaterThanOrEqual(6)
-    expect(scenes.length).toBeLessThanOrEqual(10)
-    for (const s of scenes) {
-      const spoken = plainText(s.narrationTh)
-      expect([...spoken].length, s.id).toBeLessThanOrEqual(170)
-      expect(spoken, s.id).not.toMatch(/[*>=]|\p{Extended_Pictographic}/u)
-      expect(spoken, s.id).not.toMatch(/[0-9()]/)
+  it('คลิปสรุป: ประโยคสั้น เปิดด้วยคำถาม สอนศัพท์ครบ และเล่าตามลำดับ', () => {
+    const { lines } = lesson.clip!
+    for (const l of lines) {
+      expect([...l.c].length, l.c).toBeLessThanOrEqual(75)
+      expect(l.s ?? l.c, l.c).not.toMatch(/[0-9:]/) // เสียงพากย์อ่านจาก s ตัวเลขต้องเขียนเป็นคำ
     }
+    expect([...new Set(lines.map((l) => l.v))]).toEqual(['shop', 'who', 'req', 'code', 'front', 'back', 'api', 'job', 'sum'])
+    expect(lines[0].c).toMatch(/\?$/)
+    const all = lines.map((l) => l.c.toLowerCase()).join(' ')
+    for (const t of lesson.terms!) expect(all, t).toContain(webGlossary.find((g) => g.id === t)!.en.toLowerCase())
   })
 })

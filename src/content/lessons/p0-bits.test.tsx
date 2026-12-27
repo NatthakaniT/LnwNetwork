@@ -9,7 +9,7 @@ import { saveProgress } from '../../progress/progress'
 import { valueOf } from '../../tryit/bits'
 import { lesson } from './p0-bits'
 
-const narration = (id: string) => lesson.scenes!.scenes.find((s) => s.id === id)!.narrationTh
+const say = (v: string) => lesson.clip!.lines.filter((l) => l.v === v).map((l) => l.c).join(' ')
 
 describe('lesson p0-bits', () => {
   it('อยู่ในภาค 0 ระหว่าง p0-l3 กับ p0-l4 และ validateCourse ผ่าน', () => {
@@ -63,54 +63,19 @@ describe('lesson p0-bits', () => {
     expect(glossary.find((g) => g.id === 'binary')!.explainTh).toContain('ทอนเงิน')
   })
 
-  it('บทพูด: ไม่เกิน 170 ตัวอักษร ไม่มีตัวเลขและวงเล็บ', () => {
-    const scenes = lesson.scenes!.scenes
-    expect(scenes.length).toBeGreaterThanOrEqual(6)
-    expect(scenes.length).toBeLessThanOrEqual(10)
-    for (const s of scenes) {
-      expect([...s.narrationTh].length, s.id).toBeLessThanOrEqual(170)
-      expect(s.narrationTh.replace(/IPv4/g, ''), s.id).not.toMatch(/[0-9()]/)
-    }
+  it('คลิปสรุป: ประโยคสั้น และเล่าตามลำดับ bit → สองเท่า → ป้ายค่า → ทอนเงิน → 192 → byte → IP 32 bit', () => {
+    for (const l of lesson.clip!.lines) expect([...l.c].length, l.c).toBeLessThanOrEqual(75)
+    expect([...new Set(lesson.clip!.lines.map((l) => l.v))]).toEqual(['bit', 'dbl', 'val', 'cash', 'n', 'byte', 'ip', 'sum'])
+    expect(say('bit').startsWith('คอมรู้จักแค่ไฟเปิดกับไฟปิด แล้วมันจำเลข 192 ได้ยังไง')).toBe(true) // กฎ 4.4
+    expect(say('bit')).toContain('คนละอย่างกับ Switch') // สวิตช์ไฟไม่ใช่ Switch ไปรษณีย์
+    expect(say('dbl')).toContain('2 เท่า')
+    expect(say('cash')).toContain('ทอนเงิน')
+    expect(say('n')).toMatch(/128[\s\S]*64[\s\S]*binary/)
+    expect(say('byte')).toMatch(/1 byte[\s\S]*0 ถึง 255[\s\S]*A[\s\S]*65/)
+    expect(say('ip')).toMatch(/32[\s\S]*4 ก้อน/)
   })
 
-  it('ฉากแบบ v2 ครบ และเล่าเรื่องตามลำดับ: ปัญหา → bit → สองเท่า → ป้ายค่า → ทอนเงิน → 192 → byte → ทำไม 8 → IP 32 bit', () => {
-    const set = lesson.scenes!
-    expect(set.style).toBe('v2')
-    for (const s of set.scenes) {
-      expect(s.chipTh, s.id).toBeTruthy()
-      expect(s.lifeTh, s.id).toBeTruthy()
-      expect(s.lifeIcon, s.id).toBeTruthy()
-    }
-    expect(narration('s1').startsWith('คอมรู้จักแค่ไฟเปิดกับไฟปิด แล้วมันจำเลขหนึ่งร้อยเก้าสิบสอง ได้ยังไง')).toBe(true) // กฎ 4.4
-    expect(narration('s2')).toContain('bit')
-    expect(narration('s2')).toContain('Switch') // บอกว่าสวิตช์ไฟไม่ใช่ Switch ไปรษณีย์
-    expect(narration('s3')).toContain('สองเท่า')
-    expect(narration('s5')).toContain('ทอนเงิน')
-    expect(narration('s6')).toContain('binary')
-    expect(narration('s7')).toMatch(/ศูนย์ถึงสองร้อยห้าสิบห้า[\s\S]*byte/)
-    expect(narration('s8')).toContain('ข้อตกลง')
-    expect(narration('s9')).toMatch(/สามสิบสอง[\s\S]*สี่ก้อน/)
-  })
-
-  it('ฉาก 192 เปิดสวิตช์ 128 กับ 64 / ฉาก A เปิด 64 กับ 1 / ฉาก byte เปิดครบ 8 ตัว', () => {
-    const set = lesson.scenes!
-    const onAfter = (id: string) => {
-      const sc = set.scenes.find((s) => s.id === id)!
-      const lit = new Set<string>()
-      for (const a of [...(sc.setup ?? []), ...sc.actions]) if (a.type === 'setLabel' && a.label.startsWith('💡')) lit.add(a.actor)
-      return ['sw0', 'sw1', 'sw2', 'sw3', 'sw4', 'sw5', 'sw6', 'sw7'].map((sw) => (lit.has(sw) ? 1 : 0)) as (0 | 1)[]
-    }
-    expect(valueOf(onAfter('s6'))).toBe(192)
-    expect(valueOf(onAfter('s7'))).toBe(255)
-    expect(valueOf(onAfter('s8'))).toBe(65)
-  })
-
-  it('ฉาก A = 65: ป้ายผลลัพธ์โผล่หลังเปิดสวิตช์ ไม่ใช่ก่อน (กฎ 3.1 ข้อ 2) / transistor สลับตามไฟที่สั่ง', () => {
-    const s8 = lesson.scenes!.scenes.find((s) => s.id === 's8')!
-    expect(s8.setup).not.toContainEqual({ type: 'show', actor: 'aLbl0' })
-    const at = s8.actions.findIndex((a) => a.type === 'show' && a.actor === 'aLbl0')
-    const lastFlip = s8.actions.map((a) => a.type === 'setLabel').lastIndexOf(true)
-    expect(at).toBeGreaterThan(lastFlip)
+  it('transistor สลับตามไฟที่สั่ง ไม่ได้สลับเอง', () => {
     expect(lesson.deepDives![0].bodyTh).not.toContain('สลับเปิดปิดเอง')
     expect(lesson.deepDives![0].bodyTh).toContain('ตามไฟที่สั่ง')
   })
@@ -149,7 +114,7 @@ describe('lesson p0-bits', () => {
     beforeEach(() => { window.location.hash = ''; errSpy = vi.spyOn(console, 'error') })
     afterEach(() => { errSpy.mockRestore() })
 
-    it('เช็กพื้นฐาน → คลิป → ภาพทบทวน + ลองกดเอง → จับคู่ → คำถาม', async () => {
+    it('เช็กพื้นฐาน → คลิป → คลิปสรุป + ลองกดเอง → จับคู่ → คำถาม', async () => {
       const u = userEvent.setup()
       const storage = memoryStorage()
       saveProgress({ version: 1, completed: ['p0-l1', 'p0-l2', 'p0-l3'] }, storage)
@@ -161,9 +126,7 @@ describe('lesson p0-bits', () => {
       expect(screen.getByTitle(lesson.videos[0].titleTh)).toBeInTheDocument()
       await u.click(screen.getByRole('button', { name: 'ไปขั้นต่อไป' }))
 
-      const nextScene = screen.getByRole('button', { name: /ฉากต่อไป/ })
-      while (!(nextScene as HTMLButtonElement).disabled) await u.click(nextScene)
-      fireEvent.ended(container.querySelector('audio')!)
+      fireEvent.ended(container.querySelector('video')!)
       // ยังไม่ได้ลองกดเอง ไปต่อไม่ได้
       expect(screen.getByRole('button', { name: 'ไปขั้นต่อไป' })).toBeDisabled()
       const goals = lesson.tryIt!.goals

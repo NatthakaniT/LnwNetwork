@@ -10,3 +10,5 @@ tools/tts/ref/my_voice.*
 .claude/
 skills-lock.json
 *.tsbuildinfo
+tools/clips/out/
+tools/clips/audio-*/

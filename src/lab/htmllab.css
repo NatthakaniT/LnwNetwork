@@ -1,0 +1,14 @@
+/* ช่องลองแก้โค้ด HTML: โค้ดซ้าย หน้าเว็บขวา จอแคบเรียงบนล่าง */
+.html-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0.9rem; margin: 1rem 0; }
+.html-grid > * { display: grid; grid-template-rows: auto 1fr; gap: 0.4rem; min-width: 0; font-weight: 700; }
+.html-grid textarea, .html-grid iframe { box-sizing: border-box; width: 100%; min-height: 300px; border: 1px solid var(--border); border-radius: 12px; }
+.html-grid textarea { padding: 0.8rem; background: var(--stage); color: var(--text); font: 1rem/1.7 Consolas, 'Cascadia Mono', monospace; resize: vertical; tab-size: 2; }
+.html-grid textarea:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.html-grid iframe { background: #fff; color-scheme: light; }
+.html-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.lab .html-check:not(.term-btn) { background: var(--part, var(--p2)); color: var(--part-fg, var(--bg)); border-color: transparent; font-weight: 700; }
+.html-console { margin: 0 0 1rem; padding: 0.7rem 0.9rem; max-height: 200px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--stage); }
+.html-console > span { font-weight: 700; }
+.html-console p { margin: 0.3rem 0 0; font: 0.95rem/1.6 Consolas, 'Cascadia Mono', monospace; overflow-wrap: anywhere; white-space: pre-wrap; }
+.html-console .error { color: var(--bad); }
+.html-console .empty { opacity: 0.65; }

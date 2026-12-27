@@ -9,11 +9,10 @@ import { saveProgress } from '../../progress/progress'
 import { LabView } from '../../lab/LabView'
 import { simulateSend } from '../../lab/sim'
 import { checkGoal } from '../../lab/goals'
-import { stateAfterScene } from '../../scenes/timeline'
-import { boxOf, bubbleBox, overlaps } from '../../scenes/layout'
 import { lesson } from './p0-l4'
 
 const lab = lesson.lab as NetworkLab
+const say = (v: string) => lesson.clip!.lines.filter((l) => l.v === v).map((l) => l.c).join(' ')
 /** ตั้ง IP ให้ eth0 ของเครื่อง เหมือนที่ผู้เรียนพิมพ์ในช่อง IP แล้วกด บันทึก */
 const setIp = (t: Topology, dev: string, ip: string): Topology => ({
   ...t,
@@ -50,31 +49,6 @@ describe('lesson p0-l4', () => {
     expect(glossary.find((g) => g.id === 'arp')!.explainTh).toContain('Gateway')
   })
 
-  it('บทพูด: ไม่เกิน 170 ตัวอักษร ไม่มีวงเล็บและตัวเลข (TTS อ่านเพี้ยน)', () => {
-    const scenes = lesson.scenes!.scenes
-    expect(scenes.length).toBeGreaterThanOrEqual(6)
-    expect(scenes.length).toBeLessThanOrEqual(20)
-    for (const s of scenes) {
-      expect([...s.narrationTh].length, s.id).toBeLessThanOrEqual(170)
-      // IPv4 คือชื่อศัพท์ อ่านด้วยตาราง PRONOUNCE ของ gen_lessons.py
-      expect(s.narrationTh.replace(/IPv4/g, ''), s.id).not.toMatch(/[0-9()]/)
-    }
-  })
-
-  it('เป็นฉากแบบ v2: ฉาก ARP แยกเป็น 6 ขั้นตามลำดับ และใช้สมุดจดของคอมเรา', () => {
-    const set = lesson.scenes!
-    expect(set.style).toBe('v2')
-    const chips = set.scenes.map((s) => s.chipTh)
-    const arp = ['ปัญหา', 'ตะโกนถาม', 'ใช่ฉันไหม', 'ตอบกลับ', 'จดลงสมุด', 'ส่งของจริง']
-    const at = chips.indexOf('ปัญหา')
-    expect(chips.slice(at, at + 6)).toEqual(arp)
-    expect(set.actors.find((a) => a.kind === 'table')!.titleTh).toContain('สมุดจดของคอมเรา')
-    for (const s of set.scenes) {
-      expect(s.chipTh, s.id).toBeTruthy()
-      expect(s.lifeTh, s.id).toBeTruthy()
-    }
-  })
-
   it('ยังไม่ใช้เรื่องที่สอนบทหลัง (OSI, port, TCP, layer) และไม่สอน Subnet ลึก', () => {
     const texts: string[] = []
     const walk = (v: unknown) => {
@@ -90,42 +64,6 @@ describe('lesson p0-l4', () => {
     for (const w of later) expect(videoAll, String(w)).not.toMatch(w)
     // พูดถึงเลขสามชุดแรก ได้ก็ต่อเมื่อบอกว่ากฎจริงอยู่ภาค 1
     for (const t of texts.filter((x) => x.includes('สามชุดแรก'))) expect(t).toContain('ภาค 1')
-  })
-
-  it('ทุกฉาก: ตอนจบไม่มีของทับกัน และทุกอย่างอยู่ในเวที', () => {
-    const set = lesson.scenes!
-    set.scenes.forEach((sc, i) => {
-      const st = stateAfterScene(set, i)
-      expect(overlaps(st), sc.id).toEqual([])
-      const items = [
-        ...Object.values(st.actors).filter((a) => !a.hidden && a.kind !== 'cable').map((a) => [a.id, boxOf(a)] as const),
-        ...st.bubbles.map((b) => [b.actor + ':bubble', bubbleBox(st.actors[b.actor], b.text)] as const),
-      ]
-      for (const [id, b] of items) {
-        expect(b.x, `${sc.id}: ${id}`).toBeGreaterThanOrEqual(0)
-        expect(b.y, `${sc.id}: ${id}`).toBeGreaterThanOrEqual(0)
-        expect(b.x + b.w, `${sc.id}: ${id}`).toBeLessThanOrEqual(set.stage.width)
-        expect(b.y + b.h, `${sc.id}: ${id}`).toBeLessThanOrEqual(set.stage.height)
-      }
-    })
-  })
-
-  it('ฉากย้ายบ้าน: โน้ตบุ๊กย้ายหมู่บ้าน IP เปลี่ยน MAC เดิม / ฉาก ARP ถาม Gateway เมื่อปลายทางอยู่นอกหมู่บ้าน', () => {
-    const all = lesson.scenes!.scenes.map((s) => s.narrationTh)
-    expect(all.some((n) => n.includes('ได้ IP ใหม่') && n.includes('MAC') && n.includes('เลขเดิม'))).toBe(true)
-    expect(all.some((n) => n.includes('ARP'))).toBe(true)
-    expect(all.some((n) => n.includes('MAC ของ Gateway'))).toBe(true)
-  })
-
-  it('Gateway: ถามหา MAC → Gateway ตอบเครื่องเดียว (unicast) → ยื่นกล่องโดยใช้ MAC นั้น / เปิดบทด้วยคำถาม', () => {
-    const set = lesson.scenes!
-    const ids = set.scenes.map((s) => s.id)
-    expect(ids.slice(ids.indexOf('gw1'), ids.indexOf('gw1') + 3)).toEqual(['gw1', 'gwr', 'gw2'])
-    const reply = set.scenes.find((s) => s.id === 'gwr')!
-    expect(reply.chipTh && reply.lifeTh).toBeTruthy()
-    expect(reply.actions).toContainEqual({ type: 'trail', path: ['gR', 'gSw', 'gPc'], tone: 'reply' })
-    expect(reply.narrationTh).toContain('unicast')
-    expect(set.scenes[0].narrationTh.startsWith('ทำไมเครื่องต้องมีที่อยู่ถึงสองแบบ')).toBe(true) // กฎ 4.4
   })
 
   it('คำถาม: th 3-4 ข้อ, en 2-3 ข้อ มีคำแปลและ keywords ครบ และคำอธิบายไม่ไล่ข้อความตัวเลือก', () => {
@@ -146,49 +84,30 @@ describe('lesson p0-l4', () => {
     }
   })
 
-  it('IP ซ้ำ: ถามก่อน แล้วค่อยได้คำตอบสองเครื่อง ไม่ใช่ไปรษณีย์ (Switch) งง', () => {
-    const scenes = lesson.scenes!.scenes
-    const ask = scenes.find((s) => s.id === 'dup1')!
-    const two = scenes.find((s) => s.id === 'dup2')!
-    expect(scenes.indexOf(ask) + 1).toBe(scenes.indexOf(two))
-    expect(two.narrationTh).not.toContain('ไปรษณีย์')
-    expect(two.narrationTh).toContain('สองเครื่องตอบ')
-    expect((lesson.lab as NetworkLab).goals[0].hintTh).not.toContain('ไปรษณีย์')
-    expect((lesson.lab as NetworkLab).goals[0].hintTh).toContain('พอถามหา MAC ก็ตอบมาสองเครื่อง')
-    // ฉากถามมีแต่คำถาม ฉากตอบมีคำตอบสองซองวิ่งจากคอม 1 และคอม 2 กลับไปที่คนส่ง แล้วคนส่งงง
-    expect(ask.actions.some((a) => a.type === 'trail' && a.tone === 'reply')).toBe(false)
-    const along = two.actions.filter((a) => a.type === 'moveAlong') as { actor: string; path: string[] }[]
-    for (const from of ['d1', 'd2']) expect(along.some((a) => a.path[0] === from && a.path[a.path.length - 1] === 'dSend')).toBe(true)
-    expect(two.actions).toContainEqual({ type: 'say', actor: 'dSend', text: 'MAC ไหนดี?', mood: 'no' })
-    expect(lesson.scenes!.actors.find((a) => a.id === 'dLbl1')!.label).toBe('❓ IP ซ้ำ: สองเครื่องตอบ ARP · คอมไม่รู้จะส่งให้ใคร')
+  it('คลิปสรุป: ประโยคสั้น เปิดด้วยคำถาม และเล่าตามลำดับ', () => {
+    for (const l of lesson.clip!.lines) expect([...l.c].length, l.c).toBeLessThanOrEqual(75)
+    expect([...new Set(lesson.clip!.lines.map((l) => l.v))]).toEqual(['two', 'mac', 'ip', 'move', 'why', 'arp', 'gw', 'sum'])
+    expect(say('two').startsWith('ทำไมเครื่องต้องมีที่อยู่ถึง 2 แบบ')).toBe(true) // กฎ 4.4
+    expect(say('mac')).toMatch(/NIC[\s\S]*48 bit[\s\S]*ทีละ 4 bit[\s\S]*12 ตัว/) // กฎ 4.3: 12 = 48 ÷ 4
+    expect(say('ip')).toContain('ห้ามใช้ IP ซ้ำ')
+    expect(say('move')).toMatch(/IP เปลี่ยน[\s\S]*MAC ยังเป็นเลขเดิม/)
+    expect(say('why')).toMatch(/Router ดู IP ผู้รับ[\s\S]*Switch ดู MAC ผู้รับ/)
+    expect(say('arp')).toMatch(/broadcast[\s\S]*unicast[\s\S]*จดลงสมุด[\s\S]*ARP/)
+    expect(say('gw')).toMatch(/MAC ของ Gateway[\s\S]*IP ผู้รับยังเป็นปลายทางเหมือนเดิม/)
   })
 
-  it('ทุกตัวเลขมีเหตุผล (กฎ 4.3): IP 4 ก้อน = 32 bit ก้อนละ 1 byte / MAC 48 bit เขียนเป็น 0-9 A-F 12 ตัว', () => {
-    const set = lesson.scenes!
-    const label = (id: string) => set.actors.find((a) => a.id === id)!.label!
-    const n = (id: string) => set.scenes.find((s) => s.id === id)!.narrationTh
-    expect(n('s3')).toMatch(/สามสิบสอง[\s\S]*byte/)
-    expect(set.actors.filter((a) => a.id.startsWith('iLbl')).map((a) => a.label).join(' ')).toMatch(/1 byte[\s\S]*32 bit/)
-    const ids = set.scenes.map((s) => s.id)
-    expect(ids.indexOf('s2b')).toBe(ids.indexOf('s2') + 1)
-    expect(n('s2b')).toMatch(/สี่สิบแปด bit[\s\S]*สิบหก[\s\S]*แบ่งทีละสี่ bit ได้สิบสองตัว/)
-    expect(n('s2b')).not.toContain('รวมสิบสองตัว') // 12 = 48 ÷ 4 ไม่ใช่ 0-9 บวก A-F
-    expect(glossary.find((g) => g.id === 'mac-address')!.explainTh).toMatch(/16 แบบ[\s\S]*48 bit ÷ 4 = 12 ตัว/)
-    expect(glossary.find((g) => g.id === 'mac-address')!.explainTh).not.toContain('A-F รวม 12')
-    expect(label('mxLbl1')).toContain('48 bit')
-    expect(set.actors.filter((a) => a.id.startsWith('mxLbl')).map((a) => a.label).join(' ')).toMatch(/A-F[\s\S]*12 ตัว/)
-    expect(glossary.find((g) => g.id === 'mac-address')!.explainTh).toContain('48 bit')
+  it('IP ซ้ำ: สองเครื่องตอบ ไม่ใช่ไปรษณีย์ (Switch) งง', () => {
+    expect(say('sum')).toContain('มีสองเครื่องตอบ')
+    expect(lab.goals[0].hintTh).not.toContain('ไปรษณีย์')
+    expect(lab.goals[0].hintTh).toContain('พอถามหา MAC ก็ตอบมาสองเครื่อง')
+  })
+
+  it('คลังศัพท์ MAC กับ IPv4 บอกที่มาของตัวเลข (กฎ 4.3)', () => {
+    const mac = glossary.find((g) => g.id === 'mac-address')!.explainTh
+    expect(mac).toMatch(/16 แบบ[\s\S]*48 bit ÷ 4 = 12 ตัว/)
+    expect(mac).not.toContain('A-F รวม 12')
+    expect(mac).toContain('ตามปกติ')
     expect(glossary.find((g) => g.id === 'ipv4')!.explainTh).toContain('32 bit')
-  })
-
-  it('ฉาก 6 บอกว่าทำไมต้องรู้ MAC / ฉาก ARP เริ่มจากคนส่งต้องเขียน MAC ผู้รับ / ไม่มีศัพท์อังกฤษสองคำติดกัน', () => {
-    const [s3, s5, s6, arp1] = ['s3', 's5', 's6', 'arp1'].map((id) => lesson.scenes!.scenes.find((s) => s.id === id)!.narrationTh)
-    expect(s6).toContain('Switch จะดู MAC ผู้รับบนกล่อง')
-    expect(s6).not.toContain('MAC Switch')
-    expect(arp1.startsWith('คนส่งต้องเขียน MAC ผู้รับบนกล่องด้วย')).toBe(true)
-    expect(s3).toContain('เลขนี้ห้ามซ้ำกันนะ')
-    expect(s5).toContain('Router หรือไปรษณีย์กลาง')
-    expect(glossary.find((g) => g.id === 'mac-address')!.explainTh).toContain('ตามปกติ')
   })
 
   describe('ห้องทดลองทำสำเร็จได้จริง', () => {
@@ -300,7 +219,7 @@ describe('lesson p0-l4', () => {
     beforeEach(() => { window.location.hash = ''; errSpy = vi.spyOn(console, 'error') })
     afterEach(() => { errSpy.mockRestore() })
 
-    it('เล่นได้ครบ: คลิป → ภาพทบทวน → ห้องทดลอง → คำถาม', async () => {
+    it('เล่นได้ครบ: คลิป → คลิปสรุป → ห้องทดลอง → คำถาม', async () => {
       const u = userEvent.setup()
       const storage = memoryStorage()
       saveProgress({ version: 1, completed: ['p0-l1', 'p0-l2', 'p0-l3', 'p0-bits'] }, storage)
@@ -315,12 +234,8 @@ describe('lesson p0-l4', () => {
       expect(container.querySelector('.video-note')).toHaveTextContent(lesson.videos[0].noteTh!)
       await u.click(screen.getByRole('button', { name: 'ไปขั้นต่อไป' }))
 
-      // 2. ภาพทบทวน
-      const scenes = lesson.scenes!.scenes
-      expect(container.querySelector('.sp-caption')).toHaveTextContent(scenes[0].narrationTh)
-      const nextScene = screen.getByRole('button', { name: /ฉากต่อไป/ })
-      while (!(nextScene as HTMLButtonElement).disabled) await u.click(nextScene)
-      fireEvent.ended(container.querySelector('audio')!)
+      // 2. คลิปสรุป: ดูจบแล้วไปต่อได้
+      fireEvent.ended(container.querySelector('video')!)
       await u.click(screen.getByRole('button', { name: 'ไปขั้นต่อไป' }))
 
       // 3. ห้องทดลอง: ยังไม่ทำเป้าหมาย ไปขั้นต่อไปไม่ได้

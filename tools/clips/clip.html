@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>clip</title><canvas id="c" width="1280" height="720"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/","mediabunny":"/node_modules/mediabunny/dist/bundles/mediabunny.mjs"}}</script>
+<script type="module">
+const post = (n, body) => fetch('/' + n, { method: 'POST', body })
+try {
+  const q = new URLSearchParams(location.search), fps = 24
+  const clip = await (await fetch('/script.json')).json()
+  const video = async () => {
+    const { player } = await import('./lib.js')
+    const { default: build } = await import(`./lessons/${q.get('lesson')}.js`)
+    const cv = document.getElementById('c'); return [cv, await player(cv, clip, build)]
+  }
+  const M = await import('mediabunny'), format = () => new M.Mp4OutputFormat({ fastStart: 'in-memory' }) // กดข้ามไปช่วงไหนก็ได้
+  if (q.has('preview')) {
+    const per = +(q.get('per') ?? 6), cols = per > 6 ? 4 : 3, cw = 1920 / cols, ch = cw * 9 / 16, [cv, draw] = await video()
+    for (let s = 0; s < clip.lines.length; s += per) {
+      const sheet = Object.assign(document.createElement('canvas'), { width: 1920, height: ch * Math.ceil(per / cols) }), x = sheet.getContext('2d')
+      clip.lines.slice(s, s + per).forEach((l, i) => { draw(l.t + l.d * (q.get('at') ?? .65)); x.drawImage(cv, (i % cols) * cw, Math.floor(i / cols) * ch, cw, ch) })
+      await post(`${q.get('lesson')}-${s / per}.png`, await new Promise(r => sheet.toBlob(r)))
+    }
+  } else {
+    // วาดทีละเฟรมแล้วเข้ารหัสเลย ไม่ต้องรอเวลาจริง
+    const [cv, draw] = await video(), out = new M.Output({ format: format(), target: new M.BufferTarget() })
+    const src = new M.CanvasSource(cv, { codec: 'avc', bitrate: 700000, keyFrameInterval: 2 })
+    out.addVideoTrack(src, { frameRate: fps })
+    let voice, mix
+    if (clip.voiced) {
+      const ac = new OfflineAudioContext(1, Math.ceil(clip.seconds * 48000), 48000)
+      await Promise.all(clip.lines.map(async (l, i) => { const n = ac.createBufferSource(); n.buffer = await ac.decodeAudioData(await (await fetch(`/voice/${i}`)).arrayBuffer()); n.connect(ac.destination); n.start(l.t) }))
+      mix = await ac.startRendering(); voice = new M.AudioBufferSource({ codec: 'aac', bitrate: 96000 }); out.addAudioTrack(voice)
+    }
+    await out.start()
+    const sound = voice?.add(mix).then(() => voice.close())
+    for (let k = 0; k < clip.seconds * fps; k++) { draw(k / fps); await src.add(k / fps, 1 / fps) }
+    src.close(); await sound; await out.finalize()
+    await post('mp4', out.target.buffer)
+  }
+  await post('done', 'ok')
+} catch (e) { await post('error', String(e.stack || e)) }
+</script>

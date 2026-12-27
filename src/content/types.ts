@@ -35,6 +35,10 @@ export interface Scene { id: string; narrationTh: string; actions: SceneAction[]
 // legend: false = ไม่โชว์คำอธิบายสีการส่ง (broadcast / unicast / ส่งของจริง) ใช้กับบทที่ไม่ได้ส่งของในเครือข่าย
 export interface SceneSet { stage: { width: number; height: number }; actors: Actor[]; scenes: Scene[]; style?: 'v2'; legend?: false }
 
+// คลิปสรุปบท (public/clips/<รหัสบท>.mp4 voiced = มีเสียงพากย์) สร้างจากไฟล์เดียวกันนี้ด้วย tools/clips/render.mjs
+// chapters: รหัสช่วง -> ชื่อบนปุ่ม / lines: v = ช่วง, n = ลำดับในช่วง, c = คำบรรยาย, s = คำอ่านให้เสียงพากย์ (เฉพาะคำที่อ่านไม่ตรงตัว), w = เวลาเงียบต่อท้ายให้คิดคำตอบ, t = เริ่มวินาทีที่, d = นานกี่วินาที
+export interface Clip { seconds: number; voiced?: boolean; chapters: Record<string, string>; lines: { v: string; n: number; c: string; s?: string; w?: number; t: number; d: number }[] }
+
 export interface QuizChoice { id: string; text: string; textTh?: string }
 export interface QuizQuestion {
   id: string
@@ -60,7 +64,13 @@ export type LabGoal =
   | { type: 'fix'; from: string; toIp: string; taskTh: string; hintTh: string } // เริ่มพัง ต้องซ่อม
 export interface NetworkLab { kind: 'network'; introTh: string; start: Topology; palette: DeviceKind[]; goals: LabGoal[] }
 export interface ActivityLab { kind: 'order' | 'match'; introTh: string; items: { id: string; textTh: string }[]; answer: string[] | Record<string, string>; explainTh: string; rightTh?: string } // explainTh = ตอบผิดแล้วโค้ช, rightTh = ตอบถูกแล้วสรุปสั้น ๆ
-export type Lab = NetworkLab | ActivityLab | GitLab
+// ช่องลองแก้โค้ด: แต่ละข้อตรวจแบบใดแบบหนึ่ง
+//   selector = เจอ tag ตามนี้ครบ count (ปกติ 1) / textNot = ข้อความเดิมที่ต้องเปลี่ยน
+//   check = JavaScript ที่รันในหน้าเว็บของผู้เรียน ได้ค่าจริง = ผ่าน (ตัวช่วยที่ใช้ได้อยู่ใน src/lab/htmlRun.ts)
+export interface HtmlGoal { taskTh: string; hintTh: string; doneTh: string; selector?: string; count?: number; textNot?: string; check?: string }
+// wrap = หน้าเว็บที่ครอบโค้ดผู้เรียน ({{code}} = ที่วางโค้ด) มี wrap แล้ว script ทำงานได้ และมีช่อง Console / codeTh = ชื่อช่องโค้ด
+export interface HtmlLab { kind: 'html'; introTh: string; start: string; goals: HtmlGoal[]; wrap?: string; codeTh?: string }
+export type Lab = NetworkLab | ActivityLab | GitLab | HtmlLab
 
 // requires = บทนี้ใช้อะไรจากบทก่อน (useTh) / precheck = เช็กพื้นฐานก่อนเรียน ชั้นไทยเท่านั้น / goals = เลข 0–255 ที่ต้องทำให้ได้ตามลำดับ
 export interface Requirement { lesson: LessonId; useTh: string }
@@ -75,7 +85,8 @@ export interface Lesson {
   id: LessonId; part: number; order: number; status: LessonStatus
   titleTh: string; analogyTh: string; ciscoModules: string[]
   videos: VideoRef[] // ตัวแรก = คลิปหลัก
-  scenes?: SceneSet; lab?: Lab; quiz?: QuizQuestion[]; terms?: string[]
+  scenes?: SceneSet; clip?: Clip; lab?: Lab; // clip แทน scenes: บทที่มี clip ไม่ต้องมี scenes
+  quiz?: QuizQuestion[]; terms?: string[]
   groupTh?: string // หัวข้อย่อยในผัง roadmap (Course.layout = 'roadmap') ไม่มี = หัวข้อหลักของภาค
   requires?: Requirement[]; precheck?: PrecheckQuestion[]; tryIt?: TryIt; realTry?: RealTry; deepDives?: DeepDive[]
 }
